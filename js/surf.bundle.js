@@ -8999,7 +8999,7 @@
                                                                                                                                                                     viewBox: "0 0 20 20",
                                                                                                                                                                                                 className: t
                                                                                                                                                                                                 ,
-                        }) this.renderExtrasPicker(), a.createElement(V.nv, {
+                        }), this.renderExtrasPicker(), a.createElement(V.nv, {
                             className: this.props.managedClasses.settingsHamburgerMenu_flyout_score
                         }, (t = this.props.managedClasses.settingsHamburgerMenu_flyout_scoreStar, a.createElement("svg", {
                             width: 20,
