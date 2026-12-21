@@ -34,18 +34,19 @@ function save(ids) { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(ids)
 function isActive(id) { return activeIds().indexOf(id) !== -1; }
 function activate(id) {
 var ids = activeIds();
-if (ids.indexOf(id) === -1) { ids.push(id); save(ids); }
+save([id]);
 delete pending[id];
 renderRows();
 return true;
 }
+document.addEventListener('click', function (e) { var o = e.target && e.target.closest ? e.target.closest('[role="option"]') : null; if (!o) return; var label = (o.textContent || '').trim(); for (var i = 0; i < EXTRAS.length; i++) { if (EXTRAS[i].label === label) { watchAd(EXTRAS[i].id); break; } } }, true);
 function bridge() { return window.LetsSurfAndroid || window.AndroidBridge || window.Android || null; }
 function watchAd(id) {
 if (isActive(id) || pending[id]) return;
 var b = bridge();
 var fn = b && (b.showRewardedAd || b.watchRewardedAd || b.showRewardedExtra);
 if (!fn) { activate(id); return; }
-pending[id] = true;
+if (pending[id]) return true; pending[id] = true;
 renderRows();
 try {
 var result = fn.call(b, id);
