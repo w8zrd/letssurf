@@ -8991,7 +8991,15 @@
                             className: this.props.managedClasses.settingsHamburgerMenu_flyout_divider
                         }), this.renderThemePicker(), a.createElement(T.iz, {
                             className: this.props.managedClasses.settingsHamburgerMenu_flyout_divider
-                        }), this.renderGameModePicker(), a.createElement(V.nv, {
+                        }), this.renderGameModePicker(), this.renderExtrasPicker(), a.createElement(V.nv, {
+                                                        className: this.props.managedClasses.settingsHamburgerMenu_flyout_score
+                                                                                }, (t = this.props.managedClasses.settingsHamburgerMenu_flyout_scoreStar, a.createElement("svg", {
+                                                                                                            width: 20,
+                                                                                                                                        height: 20,
+                                                                                                                                                                    viewBox: "0 0 20 20",
+                                                                                                                                                                                                className: t
+                                                                                                                                                                                                ,
+                        }) this.renderExtrasPicker(), a.createElement(V.nv, {
                             className: this.props.managedClasses.settingsHamburgerMenu_flyout_score
                         }, (t = this.props.managedClasses.settingsHamburgerMenu_flyout_scoreStar, a.createElement("svg", {
                             width: 20,
@@ -9038,6 +9046,37 @@
                             value: "ski",
                             displayString: t
                         })))
+                    }
+r                   renderExtrasPicker() {
+                        const e = "Infinite lives",
+                            t = "Infinite boosts",
+                            i = window.LetsSurfExtras && window.LetsSurfExtras.activeIds().length ? window.LetsSurfExtras.activeIds() : ["infinite-lives"],
+                            o = this.props.gameState === Q.Play;
+                        return a.createElement(a.Fragment, null, a.createElement(P.__, {
+                            className: this.props.managedClasses.settingsHamburgerMenu_flyout_label
+                        }, "Extras"), a.createElement(E.Ph, {
+                            jssStyleSheet: u.O0,
+                            menu: u.gj,
+                            onValueChange: (e, t) => { if (window.LetsSurfExtras) window.LetsSurfExtras.watchAd(t.value); this.forceUpdate(); },
+                            selectedItems: i,
+                            disabled: o
+                        }, a.createElement(I.$m, {
+                            id: "infinite-lives",
+                            value: "infinite-lives",
+                            displayString: e
+                        }), a.createElement(I.$m, {
+                            id: "infinite-boosts",
+                            value: "infinite-boosts",
+                            displayString: t
+                        })))
+                                        }
+                                                            renderGameModePicker() {
+                                                                                    const e = q.p.getString("zigzagTitle"),
+                                                                                                                t = q.p.getString("endlessTitle"),
+                                                                                                                                            s = q.p.getString("timetrialTitle"),
+                                                                                                                                                                        i = this.props.mode,
+                                                                                                                                                                                                    o = this.props.gameState === ee.Pause || this.props.gameState === ee.Play;
+                                                                                                                                                                                                                            return a.createElement(a.Fragment, null, a.createElement(P.__, a.createElement(I.$m, {id: "safety-shield", value: "safety-shield", displayString: "Safety shield"}), a.createElement(I.$m, {id: "big-mode", value: "big-mode", displayString: "Big surfer"}))))
                     }
                     renderGameModePicker() {
                         const e = q.p.getString("zigzagTitle"),

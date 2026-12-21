@@ -17,7 +17,7 @@ var EXTRAS = [
 { id: 'infinite-lives', label: 'Infinite lives', cheat: 'lives' },
 { id: 'infinite-boosts', label: 'Infinite boosts', cheat: 'boosts' },
 { id: 'safety-shield', label: 'Safety shield', cheat: 'safety' },
-{ id: 'big-mode', label: 'Big mode', cheat: 'big' }
+{ id: 'big-mode', label: 'Big surfer', cheat: 'big' }
 ];
 var pending = {};
 var applied = [];
@@ -108,7 +108,7 @@ node = high;
 while (node && ancestors.indexOf(node.parentNode) === -1) node = node.parentNode;
 return node && node.parentNode ? node : null;
 }
-function ensureSection() {
+function ensureSection() { return null; // Extras dropdown is the copied Game mode component in surf.bundle.js
 var how = howToPlayButton();
 if (!how || !how.parentNode) return null;
 var section = document.getElementById('letssurf-extras');
@@ -295,7 +295,18 @@ closes[i].dataset.letssurfAligned = '1';
 break;
 }
 }
+function decorateExtras() {
+var labels = document.querySelectorAll('div, span, label');
+for (var i = 0; i < labels.length; i++) {
+if ((labels[i].textContent || '').trim() !== 'Extras') continue;
+var label = labels[i];
+if (!label.querySelector('.letssurf-extras-flame')) { var flame = document.createElement('span'); flame.className = 'letssurf-extras-flame'; flame.innerHTML = fireIcon().innerHTML; flame.style.cssText = 'display:inline-flex;width:20px;height:20px;vertical-align:-4px;margin-right:6px;'; label.insertBefore(flame, label.firstChild); }
+if (!document.getElementById('letssurf-extras-note') && label.nextElementSibling) { var note = document.createElement('div'); note.id = 'letssurf-extras-note'; note.textContent = 'One-time \u00b7 Next run only'; note.style.cssText = 'font-size:12px;opacity:.75;margin-top:4px;'; label.nextElementSibling.parentNode.insertBefore(note, label.nextElementSibling.nextSibling); }
+break;
+}
+}
 function tick() {
+decorateExtras();
 styleStartButton();
 var catBadge = document.getElementById('cat-skin-badge');
 if (catBadge && howToPlayButton()) catBadge.style.display = 'none';
