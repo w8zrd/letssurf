@@ -9049,7 +9049,7 @@
                         }, "Extras"), a.createElement(E.Ph, {
                             jssStyleSheet: u.O0,
                             menu: u.gj,
-                            onValueChange: (e, t) => { if (window.LetsSurfExtras) window.LetsSurfExtras.watchAd(t.value); this.forceUpdate(); },
+                            onValueChange: e => { if (window.LetsSurfExtras) window.LetsSurfExtras.watchAd(e); this.forceUpdate(); },
                             selectedItems: [i],
                             disabled: o
                         }, a.createElement(I.$m, {
