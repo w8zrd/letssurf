@@ -8991,7 +8991,7 @@
                             className: this.props.managedClasses.settingsHamburgerMenu_flyout_divider
                         }), this.renderThemePicker(), a.createElement(T.iz, {
                             className: this.props.managedClasses.settingsHamburgerMenu_flyout_divider
-                        }), this.renderGameModePicker(), a.createElement(V.nv, {className: t}, this.renderExtrasPicker()), a.createElement(V.nv, {
+                        }), this.renderGameModePicker(), a.createElement(V.nv, {
                             className: this.props.managedClasses.settingsHamburgerMenu_flyout_score
                         }, (t = this.props.managedClasses.settingsHamburgerMenu_flyout_scoreStar, a.createElement("svg", {
                             width: 20,
@@ -9004,14 +9004,14 @@
                             className: this.props.managedClasses.settingsHamburgerMenu_flyout_divider
                         }), this.renderShareSection(), this.renderStartShare(), a.createElement(T.iz, {
                             className: this.props.managedClasses.settingsHamburgerMenu_flyout_divider
-                        }), this.renderToggleSection(), a.createElement(T.iz, {
+                        }), a.createElement(V.nv, {className: t}, this.renderExtrasPicker()), a.createElement(T.iz, {className: this.props.managedClasses.settingsHamburgerMenu_flyout_divider}), this.renderToggleSection(), a.createElement(T.iz, {
                             className: this.props.managedClasses.settingsHamburgerMenu_flyout_divider
                         }), this.renderButtonSection());
                         var t
                     }
                     renderCloseButton() {
                         return a.createElement(S.XC, {
-                            className: this.props.managedClasses.settingsHamburgerMenu_closeButton,
+                            className: this.props.managedClasses.settingsHamburgerMenu_closeButton, style: {transform: "translateY(12px)"},
                             title: q.p.getString("close"),
                             onClick: this.dismissMenu
                         }, (0, A.p)(this.props.managedClasses.settingsHamburgerMenu_closeButton_icon))
