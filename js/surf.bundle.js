@@ -7247,7 +7247,7 @@
                 class ke {
                     constructor() {
                         if (this.mousePos = void 0, ke.sys) return ke.sys;
-                        ke.sys = this, window.addEventListener("click", (function(e) {
+                        ke.sys = this, window.LetsSurfApplyExtra = (k, on) => { const c = se.sys.game.cheat; if (k === "big") { Ie.sys.scale = on ? 2 : 1; if (on) c.used = !0; } else if (on) Pe.sys.cheat(k); else c[k] = !1; }, window.addEventListener("click", (function(e) {
                             ke.sys.onClick(e)
                         }), !1), window.addEventListener("mousemove", (function(e) {
                             ke.sys.onMouseMove(e)

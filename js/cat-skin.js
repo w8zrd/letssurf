@@ -37,6 +37,7 @@
 
   var catSelected = false;
   var badge = null;
+  var unlockedNoticeTimer = null;
   var modal = null;
 
   function isUnlocked() {
@@ -50,6 +51,8 @@
   function unlock(source) {
     try {
       window.localStorage.setItem(STORAGE_KEY, "1");
+    if (unlockedNoticeTimer) clearTimeout(unlockedNoticeTimer);
+    unlockedNoticeTimer = setTimeout(function () { unlockedNoticeTimer = null; updateBadge(); }, 2500);;
     } catch (e) { /* ignore */ }
     closePurchase();
     updateBadge();
@@ -114,6 +117,7 @@
       badge.style.display = "none";
       return;
     }
+    if (isUnlocked() && !unlockedNoticeTimer) { badge.style.display = "none"; return; }
     badge.style.display = "flex";
     if (isUnlocked()) {
       badge.textContent = "Cat skin unlocked";
