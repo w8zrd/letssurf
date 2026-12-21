@@ -1,5 +1,5 @@
 /*
- * Konami cat ("konami" character) — visible in the character selector, locked
+ * Konami cat ("konami" character) -- visible in the character selector, locked
  * behind a $0.99 purchase placeholder.
  *
  * How it hooks into the game (see js/surf.bundle.js):
@@ -10,11 +10,14 @@
  *   - Starting a run from the menu with the cat selected is blocked in
  *     changeGameState() while locked; it calls LetsSurfCatSkin.showPurchase().
  *   - The Konami code still works and unlocks the skin (unlock("cheat")).
+ *   - While locked, the "Unlock Konami" button replaces the start prompt
+ *     ("DOUBLE TAP" on touch, "DOUBLE CLICK" / "SPACEBAR" on desktop) in
+ *     that prompt's exact spot.
  *
  * TODO (real payments): replace the "Unlock for testing" button in
  * showPurchase() with a real checkout (e.g. Google Play Billing in the
  * Android app, or a payment provider on the web). Only call unlock() after
- * the purchase is verified. Nothing here takes money yet — the dialog says
+ * the purchase is verified. Nothing here takes money yet -- the dialog says
  * so, on purpose.
  *
  * Testing helpers:
@@ -27,13 +30,14 @@
   var PRICE = "$0.99";
   var STORAGE_KEY = "letssurf-cat-skin-unlocked";
   var CHARACTER = "konami"; // internal name of the cat in surf.bundle.js
+  var PROMPT_LABELS = ["DOUBLE TAP", "DOUBLE CLICK", "SPACEBAR"];
 
   // Allow re-locking for tests: index.html?resetCatSkin=1
   try {
     if (new URLSearchParams(window.location.search).has("resetCatSkin")) {
       window.localStorage.removeItem(STORAGE_KEY);
     }
-  } catch (e) { /* localStorage unavailable — skin just stays locked */ }
+  } catch (e) { /* localStorage unavailable -- skin just stays locked */ }
 
   var catSelected = false;
   var badge = null;
@@ -51,9 +55,12 @@
   function unlock(source) {
     try {
       window.localStorage.setItem(STORAGE_KEY, "1");
-    if (unlockedNoticeTimer) clearTimeout(unlockedNoticeTimer);
-    unlockedNoticeTimer = setTimeout(function () { unlockedNoticeTimer = null; updateBadge(); }, 2500);;
     } catch (e) { /* ignore */ }
+    if (unlockedNoticeTimer) clearTimeout(unlockedNoticeTimer);
+    unlockedNoticeTimer = setTimeout(function () {
+      unlockedNoticeTimer = null;
+      updateBadge();
+    }, 2500);
     closePurchase();
     updateBadge();
     window.dispatchEvent(new CustomEvent("letssurf:cat-skin-unlocked", {
@@ -68,30 +75,33 @@
     updateBadge();
   }
 
-  /* ---------------- badge under the character ---------------- */
+  /* ---------------- badge in the start-prompt spot ---------------- */
+
+  var BADGE_CSS = [
+    "position:fixed",
+    "left:50%",
+    "top:calc(55vh + 30px)",
+    "transform:translateX(-50%)",
+    "z-index:20",
+    "display:none",
+    "align-items:center",
+    "justify-content:center",
+    "gap:8px",
+    "padding:10px 18px",
+    "border:none",
+    "border-radius:999px",
+    "background:rgba(0,0,0,0.78)",
+    "color:#fff",
+    "font:600 16px system-ui,sans-serif",
+    "cursor:pointer",
+    "box-shadow:0 4px 16px rgba(0,0,0,0.35)"
+  ].join(";");
 
   function buildBadge() {
     badge = document.createElement("button");
     badge.id = "cat-skin-badge";
     badge.type = "button";
-    badge.style.cssText = [
-      "position:fixed",
-      "left:50%",
-      "top:calc(55vh + 30px)",
-      "transform:translateX(-50%)",
-      "z-index:20",
-      "display:none",
-      "align-items:center",
-      "gap:8px",
-      "padding:10px 18px",
-      "border:none",
-      "border-radius:999px",
-      "background:rgba(0,0,0,0.78)",
-      "color:#fff",
-      "font:600 16px system-ui,sans-serif",
-      "cursor:pointer",
-      "box-shadow:0 4px 16px rgba(0,0,0,0.35)"
-    ].join(";");
+    badge.style.cssText = BADGE_CSS;
     // Keep taps/clicks on the badge from reaching the game's window-level
     // input handlers (which would start the run / change character).
     ["click", "mousedown", "touchstart", "touchend"].forEach(function (type) {
@@ -111,42 +121,114 @@
     return selector.style.visibility !== "hidden";
   }
 
+  function promptElement() {
+    // The start prompt box: "DOUBLE TAP" (touch) rotating with
+    // "DOUBLE CLICK" / "SPACEBAR" (desktop). Pick the smallest element
+    // whose text is exactly one of those labels, so ancestors that merely
+    // contain the prompt are skipped.
+    var best = null;
+    var bestArea = Infinity;
+    var els = document.querySelectorAll("button, div, span");
+    for (var i = 0; i < els.length; i++) {
+      var text = (els[i].textContent || "").trim().toUpperCase();
+      if (PROMPT_LABELS.indexOf(text) === -1) continue;
+      var r = els[i].getBoundingClientRect();
+      if (r.width < 40 || r.height < 10) continue;
+      var area = r.width * r.height;
+      if (area < bestArea) { best = els[i]; bestArea = area; }
+    }
+    return best;
+  }
+
+  function setPromptHidden(hidden) {
+    var prompt = promptElement();
+    if (prompt) prompt.style.visibility = hidden ? "hidden" : "";
+    var els = document.querySelectorAll("div, span");
+    for (var i = 0; i < els.length; i++) {
+      if ((els[i].textContent || "").trim() === "to start playing") {
+        els[i].style.visibility = hidden ? "hidden" : "";
+      }
+    }
+  }
+
   var lastTapAt = 0;
   function lockedKonami() { return catSelected && !isUnlocked() && menuVisible(); }
   function blockDoubleTap(e) {
     if (!lockedKonami()) return;
     if (e.target && e.target.closest && e.target.closest('button, a, #cat-skin-badge, [role="option"], [role="listbox"], [role="switch"], label, input')) return;
     var now = Date.now();
-    if (e.type === 'dblclick' || now - lastTapAt < 400) {
+    if (e.type === "dblclick" || now - lastTapAt < 400) {
       e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();
-      if (typeof showPurchase === 'function') showPurchase();
+      showPurchase();
       lastTapAt = 0;
     } else { lastTapAt = now; }
   }
-  document.addEventListener('dblclick', blockDoubleTap, true);
-  document.addEventListener('touchend', blockDoubleTap, true);
-  document.addEventListener('mousedown', blockDoubleTap, true);
+  document.addEventListener("dblclick", blockDoubleTap, true);
+  document.addEventListener("touchend", blockDoubleTap, true);
+  document.addEventListener("mousedown", blockDoubleTap, true);
+
+  function sidebarOpen() {
+    var els = document.querySelectorAll("button, a");
+    for (var i = 0; i < els.length; i++) {
+      if ((els[i].textContent || "").trim() !== "How to play") continue;
+      var r = els[i].getBoundingClientRect();
+      var cs = window.getComputedStyle(els[i]);
+      if (r.width > 0 && r.height > 0 && cs.display !== "none" &&
+          cs.visibility !== "hidden" && r.left < window.innerWidth &&
+          r.right > 0 && r.top < window.innerHeight && r.bottom > 0) return true;
+    }
+    return false;
+  }
+
   function updateBadge() {
     if (!badge) return;
-    var sidebarOpen = Array.prototype.some.call(document.querySelectorAll('button, a'), function (el) { if ((el.textContent || '').trim() !== 'How to play') return false; var r = el.getBoundingClientRect(); var cs = window.getComputedStyle(el); return r.width > 0 && r.height > 0 && cs.display !== 'none' && cs.visibility !== 'hidden' && r.left < window.innerWidth && r.right > 0 && r.top < window.innerHeight && r.bottom > 0; });
-    if (!catSelected || !menuVisible() || sidebarOpen) {
+    badge.style.cssText = BADGE_CSS;
+    if (!catSelected || !menuVisible() || sidebarOpen()) {
+      setPromptHidden(false);
       badge.style.display = "none";
       return;
     }
-    if (isUnlocked() && !unlockedNoticeTimer) { badge.style.display = "none"; return; }
+    if (isUnlocked() && !unlockedNoticeTimer) {
+      setPromptHidden(false);
+      badge.style.display = "none";
+      return;
+    }
     badge.style.display = "flex";
-    var doubleTap = Array.prototype.filter.call(document.querySelectorAll('button, div, span'), function (el) { return (el.textContent || '').trim().toUpperCase() === 'DOUBLE TAP'; })[0];
-    if (doubleTap) { var dtRect = doubleTap.getBoundingClientRect(); if (!isUnlocked() && dtRect.width) { badge.style.position = 'fixed'; badge.style.setProperty('width', dtRect.width + 'px', 'important'); badge.style.setProperty('height', dtRect.height + 'px', 'important'); badge.style.setProperty('min-width', '0', 'important'); badge.style.setProperty('max-width', dtRect.width + 'px', 'important'); badge.style.setProperty('box-sizing', 'border-box', 'important'); badge.style.setProperty('white-space', 'nowrap', 'important'); badge.style.setProperty('overflow', 'hidden', 'important'); badge.style.setProperty('font-size', '10px', 'important'); badge.style.setProperty('letter-spacing', '0', 'important'); badge.style.setProperty('padding', '0 6px', 'important'); badge.style.left = (dtRect.left + dtRect.width / 2) + 'px'; badge.style.top = (dtRect.top + dtRect.height / 2) + 'px'; badge.style.transform = 'translate(-50%, -50%)'; badge.style.zIndex = '1000'; } var dt = getComputedStyle(doubleTap); ['border-top','border-right','border-bottom','border-left','border-radius','font-family','font-weight','letter-spacing','text-transform'].forEach(function (name) { badge.style.setProperty(name, dt.getPropertyValue(name), 'important'); }); }
     if (isUnlocked()) {
+      setPromptHidden(false);
       badge.textContent = "Konami cat unlocked";
       badge.style.cursor = "default";
-    } else {
-      badge.innerHTML =
-        '<svg width="14" height="16" viewBox="0 0 14 16" aria-hidden="true">' +
-        '<path fill="#fff" d="M7 0a4 4 0 0 0-4 4v2H2a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1V7a1 1 0 0 0-1-1h-1V4a4 4 0 0 0-4-4zm-2 6V4a2 2 0 1 1 4 0v2H5z"/></svg>' +
-        "<span>Unlock Konami &middot; " + PRICE + "</span>";
-      badge.style.cursor = "pointer";
+      return;
     }
+    badge.innerHTML =
+      '<svg width="12" height="14" viewBox="0 0 14 16" aria-hidden="true">' +
+      '<path fill="#fff" d="M7 0a4 4 0 0 0-4 4v2H2a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1V7a1 1 0 0 0-1-1h-1V4a4 4 0 0 0-4-4zm-2 6V4a2 2 0 1 1 4 0v2H5z"/></svg>' +
+      "<span>Unlock Konami &middot; " + PRICE + "</span>";
+    badge.style.cursor = "pointer";
+    var prompt = promptElement();
+    if (!prompt) { setPromptHidden(false); return; }
+    var r = prompt.getBoundingClientRect();
+    var cs = getComputedStyle(prompt);
+    // Replace the prompt in its exact spot: same box, same border/radius.
+    setPromptHidden(true);
+    badge.style.width = r.width + "px";
+    badge.style.height = r.height + "px";
+    badge.style.boxSizing = "border-box";
+    badge.style.whiteSpace = "nowrap";
+    badge.style.overflow = "hidden";
+    badge.style.fontSize = "11px";
+    badge.style.letterSpacing = "0";
+    badge.style.padding = "0 6px";
+    badge.style.gap = "6px";
+    badge.style.left = (r.left + r.width / 2) + "px";
+    badge.style.top = (r.top + r.height / 2) + "px";
+    badge.style.transform = "translate(-50%, -50%)";
+    badge.style.zIndex = "1000";
+    badge.style.borderTop = cs.borderTop;
+    badge.style.borderRight = cs.borderRight;
+    badge.style.borderBottom = cs.borderBottom;
+    badge.style.borderLeft = cs.borderLeft;
+    badge.style.borderRadius = cs.borderRadius;
   }
 
   /* ---------------- purchase placeholder dialog ---------------- */
@@ -193,7 +275,7 @@
 
     var unlockBtn = document.createElement("button");
     unlockBtn.type = "button";
-    unlockBtn.textContent = "Unlock for testing — free";
+    unlockBtn.textContent = "Unlock for testing -- free";
     unlockBtn.style.cssText =
       "display:block;width:100%;padding:13px;border:none;border-radius:10px;" +
       "background:#0078d4;color:#fff;font:600 16px system-ui,sans-serif;cursor:pointer;margin-bottom:10px";
@@ -261,7 +343,8 @@
       var selector = document.getElementById("ui-selector");
       if (selector) {
         window.clearInterval(timer);
-        setInterval(updateBadge, 500); new MutationObserver(updateBadge).observe(selector,{
+        setInterval(updateBadge, 500);
+        new MutationObserver(updateBadge).observe(selector, {
           attributes: true,
           attributeFilter: ["style"]
         });
