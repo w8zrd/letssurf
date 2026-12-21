@@ -40,7 +40,7 @@
   } catch (e) { /* localStorage unavailable -- skin just stays locked */ }
 
   var catSelected = false;
-  var badge = null;
+  var badge = null; var badgeLabel = null;
   var unlockedNoticeTimer = null;
   var modal = null;
 
@@ -101,7 +101,7 @@
     badge = document.createElement("button");
     badge.id = "cat-skin-badge";
     badge.type = "button";
-    badge.style.cssText = BADGE_CSS;
+    badge.style.cssText = BADGE_CSS; if (badgeLabel) badgeLabel.style.display = "none";
     // Keep taps/clicks on the badge from reaching the game's window-level
     // input handlers (which would start the run / change character).
     ["click", "mousedown", "touchstart", "touchend"].forEach(function (type) {
@@ -110,7 +110,7 @@
     badge.addEventListener("click", function () {
       if (!isUnlocked()) showPurchase();
     });
-    document.body.appendChild(badge);
+    badgeLabel = document.createElement("span"); badgeLabel.id = "cat-skin-label"; badgeLabel.textContent = "Konami cat"; badgeLabel.style.cssText = "position:fixed;transform:translateY(-50%);z-index:1000;display:none;white-space:nowrap;cursor:pointer;"; badgeLabel.addEventListener("click", function (e) { e.stopPropagation(); if (!isUnlocked()) showPurchase(); }); document.body.appendChild(badge); document.body.appendChild(badgeLabel);
   }
 
   function menuVisible() {
@@ -133,14 +133,14 @@
       var text = (els[i].textContent || "").trim().toUpperCase();
       if (PROMPT_LABELS.indexOf(text) === -1) continue;
       var r = els[i].getBoundingClientRect();
-      if (r.width < 40 || r.height < 10) continue;
+      if (r.width < 40 || r.height < 10) continue; var cx = r.left + r.width / 2; if (cx < window.innerWidth * 0.2 || cx > window.innerWidth * 0.8) continue;
       var area = r.width * r.height;
       if (area < bestArea) { best = els[i]; bestArea = area; }
     }
     return best;
   }
 
-  function setPromptHidden(hidden) {
+  function toStartElement() { var best = null; var bestArea = Infinity; var els = document.querySelectorAll("div, span"); for (var i = 0; i < els.length; i++) { if ((els[i].textContent || "").indexOf("to start playing") === -1) continue; var r = els[i].getBoundingClientRect(); if (r.height === 0 || r.height >= 80) continue; var a = r.width * r.height; if (a < bestArea) { best = els[i]; bestArea = a; } } return best; } function setPromptHidden(hidden) {
     var prompt = promptElement();
     if (prompt) prompt.style.visibility = hidden ? "hidden" : "";
     var els = document.querySelectorAll("div, span");
@@ -182,8 +182,8 @@
 
   function updateBadge() {
     if (!badge) return;
-    badge.style.cssText = BADGE_CSS;
-    if (!catSelected || !menuVisible() || sidebarOpen()) {
+    badge.style.cssText = BADGE_CSS; if (badgeLabel) badgeLabel.style.display = "none";
+    if (!menuVisible()) { setPromptHidden(true); badge.style.display = "none"; return; } if (!catSelected || sidebarOpen()) {
       setPromptHidden(false);
       badge.style.display = "none";
       return;
@@ -200,10 +200,7 @@
       badge.style.cursor = "default";
       return;
     }
-    badge.innerHTML =
-      '<svg width="12" height="14" viewBox="0 0 14 16" aria-hidden="true">' +
-      '<path fill="#fff" d="M7 0a4 4 0 0 0-4 4v2H2a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1V7a1 1 0 0 0-1-1h-1V4a4 4 0 0 0-4-4zm-2 6V4a2 2 0 1 1 4 0v2H5z"/></svg>' +
-      "<span>Unlock Konami &middot; " + PRICE + "</span>";
+    badge.textContent = "UNLOCK";
     badge.style.cursor = "pointer";
     var prompt = promptElement();
     if (!prompt) { setPromptHidden(false); return; }
@@ -216,8 +213,8 @@
     badge.style.boxSizing = "border-box";
     badge.style.whiteSpace = "nowrap";
     badge.style.overflow = "hidden";
-    badge.style.fontSize = "11px";
-    badge.style.letterSpacing = "0";
+    badge.style.fontSize = cs.fontSize; badge.style.fontWeight = cs.fontWeight; badge.style.fontFamily = cs.fontFamily;
+    badge.style.letterSpacing = cs.letterSpacing;
     badge.style.padding = "0 6px";
     badge.style.gap = "6px";
     badge.style.left = (r.left + r.width / 2) + "px";
@@ -228,7 +225,7 @@
     badge.style.borderRight = cs.borderRight;
     badge.style.borderBottom = cs.borderBottom;
     badge.style.borderLeft = cs.borderLeft;
-    badge.style.borderRadius = cs.borderRadius;
+    badge.style.borderRadius = cs.borderRadius; if (badgeLabel) { var ts = toStartElement(); var gap = 14; if (ts) { var tcs = getComputedStyle(ts); badgeLabel.style.font = tcs.font; badgeLabel.style.color = tcs.color; badgeLabel.style.letterSpacing = tcs.letterSpacing; var g = ts.getBoundingClientRect().left - r.right; if (g >= 4 && g <= 40) gap = g; } badgeLabel.style.display = "block"; badgeLabel.style.left = (r.right + gap) + "px"; badgeLabel.style.top = (r.top + r.height / 2) + "px"; }
   }
 
   /* ---------------- purchase placeholder dialog ---------------- */
