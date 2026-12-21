@@ -9047,7 +9047,7 @@
                             displayString: t
                         })))
                     }
-r                   renderExtrasPicker() {
+                   renderExtrasPicker() {
                         const e = "Infinite lives",
                             t = "Infinite boosts",
                             i = window.LetsSurfExtras && window.LetsSurfExtras.activeIds().length ? window.LetsSurfExtras.activeIds() : ["infinite-lives"],
@@ -9067,8 +9067,8 @@ r                   renderExtrasPicker() {
                         }), a.createElement(I.$m, {
                             id: "infinite-boosts",
                             value: "infinite-boosts",
-                            displayString: t
-                        })))
+            displayString: t
+        }, a.createElement(I.$m, {id: "safety-shield", value: "safety-shield", displayString: "Safety shield"}), a.createElement(I.$m, {id: "big-mode", value: "big-mode", displayString: "Big surfer"})))
                                         }
                                                             renderGameModePicker() {
                                                                                     const e = q.p.getString("zigzagTitle"),
