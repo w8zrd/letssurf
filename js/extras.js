@@ -23,6 +23,7 @@ var pending = {};
 var applied = [];
 var appliedAt = 0;
 var wasMenu = false;
+var extrasOpen = false;
 function activeIds() {
 try {
 var ids = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
@@ -89,32 +90,70 @@ function fireIcon() {
 var span = document.createElement('span');
 span.setAttribute('aria-hidden', 'true');
 span.style.cssText = 'display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;flex:0 0 20px;font-size:20px;line-height:20px;';
-span.textContent = '\uD83D\uDD25';
+span.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"><path d="M12 3c1 3-2 4.5-2 7a2 2 0 0 0 4 0c0-1-.5-1.8-1-2.5C15 9 17 11 17 14a5 5 0 0 1-10 0c0-4 4-6 5-11z"/></svg>';
 return span;
+}
+function highVisibilityAnchor() {
+var how = howToPlayButton();
+var all = document.querySelectorAll('div, span, label');
+var high = null;
+for (var i = 0; i < all.length; i++) {
+if ((all[i].textContent || '').trim() === 'High visibility') { high = all[i]; break; }
+}
+if (!high || !how) return null;
+var ancestors = [];
+var node = how;
+while (node) { ancestors.push(node); node = node.parentNode; }
+node = high;
+while (node && ancestors.indexOf(node.parentNode) === -1) node = node.parentNode;
+return node && node.parentNode ? node : null;
 }
 function ensureSection() {
 var how = howToPlayButton();
 if (!how || !how.parentNode) return null;
 var section = document.getElementById('letssurf-extras');
 if (section) {
-if (section.parentNode !== how.parentNode) how.parentNode.insertBefore(section, how);
+var anchor = highVisibilityAnchor();
+if (anchor && section.parentNode !== anchor.parentNode) anchor.parentNode.insertBefore(section, anchor);
+else if (!anchor && section.parentNode !== how.parentNode) how.parentNode.insertBefore(section, how);
 return section;
 }
 var style = getComputedStyle(how);
 section = document.createElement('div');
 section.id = 'letssurf-extras';
+['mousedown', 'pointerdown', 'click'].forEach(function (type) { section.addEventListener(type, function (e) { e.stopPropagation(); }); });
 section.style.cssText = 'margin:4px 0 10px;';
-var heading = document.createElement('div');
+var heading = document.createElement('button');
+heading.type = 'button';
+heading.id = 'letssurf-extras-toggle';
+heading.setAttribute('aria-haspopup', 'true');
+heading.addEventListener('mousedown', function (e) { e.stopPropagation(); });
+heading.addEventListener('click', function (e) { e.stopPropagation(); extrasOpen = !extrasOpen; renderRows(); });
 heading.style.cssText = 'display:flex;align-items:center;gap:8px;margin:6px 0 4px;';
 heading.style.font = style.font;
-heading.style.color = style.color;
+heading.style.color = '#fff';
+heading.style.backgroundColor = '#2b2b2b';
+heading.style.border = '1px solid #555';
+heading.style.borderRadius = '4px';
+heading.style.padding = '6px 10px';
+heading.style.width = '100%';
+heading.style.boxSizing = 'border-box';
+heading.style.cursor = 'pointer';
+heading.style.textAlign = 'left';
 heading.appendChild(fireIcon());
 heading.appendChild(document.createTextNode('Extras'));
+var chevron = document.createElement('span');
+chevron.id = 'letssurf-extras-chevron';
+chevron.style.marginLeft = 'auto';
+chevron.textContent = '\u25be';
+heading.appendChild(chevron);
 var rows = document.createElement('div');
 rows.id = 'letssurf-extras-rows';
 section.appendChild(heading);
 section.appendChild(rows);
-how.parentNode.insertBefore(section, how);
+var anchor = highVisibilityAnchor();
+if (anchor) anchor.parentNode.insertBefore(section, anchor);
+else how.parentNode.insertBefore(section, how);
 return section;
 }
 function renderRows() {
@@ -124,13 +163,16 @@ var how = howToPlayButton();
 var style = how ? getComputedStyle(how) : null;
 var rows = section.querySelector('#letssurf-extras-rows');
 rows.textContent = '';
+var chevronEl = section.querySelector('#letssurf-extras-chevron');
+if (chevronEl) chevronEl.textContent = extrasOpen ? '\u25b4' : '\u25be';
+if (!extrasOpen) return;
 EXTRAS.forEach(function (extra) {
 var active = isActive(extra.id);
 var row = document.createElement('div');
 row.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 0;';
 var left = document.createElement('div');
 var name = document.createElement('div');
-if (style) { name.style.font = style.font; name.style.color = style.color; }
+if (style) { name.style.font = style.font; name.style.color = 'inherit'; }
 name.textContent = (active ? '\u2713 ' : '') + extra.label;
 var note = document.createElement('div');
 note.style.cssText = 'font-size:12px;opacity:.75;margin-top:2px;';
@@ -141,10 +183,11 @@ var button = document.createElement('button');
 button.type = 'button';
 button.textContent = active ? 'Active \u2713' : (pending[extra.id] ? 'Loading ad\u2026' : 'Watch ad');
 button.disabled = active || !!pending[extra.id];
-button.style.cssText = 'background:transparent;border:1px solid currentColor;border-radius:999px;padding:4px 10px;cursor:pointer;white-space:nowrap;';
-if (style) { button.style.font = style.font; button.style.color = style.color; }
+button.style.cssText = 'background:#2b2b2b;color:#fff;border:1px solid #555;border-radius:4px;padding:6px 10px;cursor:pointer;white-space:nowrap;';
+button.addEventListener('mousedown', function (e) { e.stopPropagation(); });
+if (style) { button.style.font = style.font; button.style.color = '#fff'; }
 if (button.disabled) button.style.opacity = '.7';
-button.addEventListener('click', function () { watchAd(extra.id); });
+button.addEventListener('click', function (e) { e.stopPropagation(); watchAd(extra.id); });
 row.appendChild(left);
 row.appendChild(button);
 rows.appendChild(row);
@@ -163,7 +206,7 @@ function startButton() {
 var buttons = document.querySelectorAll('button, a');
 for (var i = 0; i < buttons.length; i++) {
 var rect = buttons[i].getBoundingClientRect();
-if ((buttons[i].textContent || '').trim().indexOf("Let's surf") === 0 && rect.width > 0) return buttons[i];
+if ((buttons[i].textContent || '').trim().indexOf("Let's surf") === 0 && rect.width > 0 && !buttons[i].getAttribute('aria-haspopup') && !howToPlayButton()) return buttons[i];
 }
 return null;
 }
