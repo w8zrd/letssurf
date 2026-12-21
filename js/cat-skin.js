@@ -128,7 +128,7 @@
   document.addEventListener('mousedown', blockDoubleTap, true);
   function updateBadge() {
     if (!badge) return;
-    var sidebarOpen = Array.prototype.some.call(document.querySelectorAll('button, a'), function (el) { return (el.textContent || '').trim() === 'How to play'; });
+    var sidebarOpen = Array.prototype.some.call(document.querySelectorAll('button, a'), function (el) { if ((el.textContent || '').trim() !== 'How to play') return false; var r = el.getBoundingClientRect(); var cs = window.getComputedStyle(el); return r.width > 0 && r.height > 0 && cs.display !== 'none' && cs.visibility !== 'hidden'; });
     if (!catSelected || !menuVisible() || sidebarOpen) {
       badge.style.display = "none";
       return;
