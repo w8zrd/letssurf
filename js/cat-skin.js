@@ -115,7 +115,7 @@
   function lockedKonami() { return catSelected && !isUnlocked() && menuVisible(); }
   function blockDoubleTap(e) {
     if (!lockedKonami()) return;
-    if (e.target && e.target.closest && e.target.closest('button, a, #cat-skin-badge')) return;
+    if (e.target && e.target.closest && e.target.closest('button, a, #cat-skin-badge, [role="option"], [role="listbox"], [role="switch"], label, input')) return;
     var now = Date.now();
     if (e.type === 'dblclick' || now - lastTapAt < 400) {
       e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();
