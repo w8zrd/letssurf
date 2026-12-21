@@ -145,7 +145,7 @@
     if (prompt) prompt.style.visibility = hidden ? "hidden" : "";
     var els = document.querySelectorAll("div, span");
     for (var i = 0; i < els.length; i++) {
-      if ((els[i].textContent || "").trim() === "to start playing") {
+      var r = els[i].getBoundingClientRect(); if ((els[i].textContent || "").indexOf("to start playing") !== -1 && r.height > 0 && r.height < 80 && r.width < 700) {
         els[i].style.visibility = hidden ? "hidden" : "";
       }
     }
