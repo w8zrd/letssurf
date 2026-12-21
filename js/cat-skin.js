@@ -111,6 +111,21 @@
     return selector.style.visibility !== "hidden";
   }
 
+  var lastTapAt = 0;
+  function lockedKonami() { return catSelected && !isUnlocked() && menuVisible(); }
+  function blockDoubleTap(e) {
+    if (!lockedKonami()) return;
+    if (e.target && e.target.closest && e.target.closest('button, a, #cat-skin-badge')) return;
+    var now = Date.now();
+    if (e.type === 'dblclick' || now - lastTapAt < 400) {
+      e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();
+      if (typeof showPurchase === 'function') showPurchase();
+      lastTapAt = 0;
+    } else { lastTapAt = now; }
+  }
+  document.addEventListener('dblclick', blockDoubleTap, true);
+  document.addEventListener('touchend', blockDoubleTap, true);
+  document.addEventListener('mousedown', blockDoubleTap, true);
   function updateBadge() {
     if (!badge) return;
     var sidebarOpen = Array.prototype.some.call(document.querySelectorAll('button, a'), function (el) { return (el.textContent || '').trim() === 'How to play'; });
@@ -121,7 +136,7 @@
     if (isUnlocked() && !unlockedNoticeTimer) { badge.style.display = "none"; return; }
     badge.style.display = "flex";
     var doubleTap = Array.prototype.filter.call(document.querySelectorAll('button, div, span'), function (el) { return (el.textContent || '').trim().toUpperCase() === 'DOUBLE TAP'; })[0];
-    if (doubleTap) { var dt = getComputedStyle(doubleTap); ['background-color','color','border-top','border-right','border-bottom','border-left','border-radius','padding','font-family','font-size','font-weight','letter-spacing','text-transform'].forEach(function (name) { badge.style.setProperty(name, dt.getPropertyValue(name), 'important'); }); }
+    if (doubleTap) { var dtRect = doubleTap.getBoundingClientRect(); if (!isUnlocked() && dtRect.width) { badge.style.position = 'fixed'; badge.style.left = (dtRect.left + dtRect.width / 2) + 'px'; badge.style.top = (dtRect.top + dtRect.height / 2) + 'px'; badge.style.transform = 'translate(-50%, -50%)'; badge.style.zIndex = '1000'; } var dt = getComputedStyle(doubleTap); ['background-color','color','border-top','border-right','border-bottom','border-left','border-radius','padding','font-family','font-size','font-weight','letter-spacing','text-transform'].forEach(function (name) { badge.style.setProperty(name, dt.getPropertyValue(name), 'important'); }); }
     if (isUnlocked()) {
       badge.textContent = "Konami cat unlocked";
       badge.style.cursor = "default";
