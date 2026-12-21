@@ -1,4 +1,4 @@
-"use strict"; // extras5
+"use strict"; // extras6
 
 const OFFLINE_DATA_FILE = "offline.js";
 const CACHE_NAME_PREFIX = "edge-surf";

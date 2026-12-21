@@ -8991,7 +8991,7 @@
                             className: this.props.managedClasses.settingsHamburgerMenu_flyout_divider
                         }), this.renderThemePicker(), a.createElement(T.iz, {
                             className: this.props.managedClasses.settingsHamburgerMenu_flyout_divider
-                        }), this.renderGameModePicker()), a.createElement(V.nv, {
+                        }), this.renderGameModePicker(), a.createElement(V.nv, {
                                                         className: this.props.managedClasses.settingsHamburgerMenu_flyout_score
                                                                                 }, (t = this.props.managedClasses.settingsHamburgerMenu_flyout_scoreStar, a.createElement("svg", {
                                                                                                             width: 20,
@@ -8999,7 +8999,7 @@
                                                                                                                                                                     viewBox: "0 0 20 20",
                                                                                                                                                                                                 className: t
                                                                                                                                                                                                 ,
-                        }), a.createElement(V.nv, {className: t}, this.renderExtrasPicker()), a.createElement(V.nv, {
+                        }), this.renderExtrasPicker(), a.createElement(V.nv, {
                             className: this.props.managedClasses.settingsHamburgerMenu_flyout_score
                         }, (t = this.props.managedClasses.settingsHamburgerMenu_flyout_scoreStar, a.createElement("svg", {
                             width: 20,
@@ -9014,7 +9014,7 @@
                             className: this.props.managedClasses.settingsHamburgerMenu_flyout_divider
                         }), this.renderToggleSection(), a.createElement(T.iz, {
                             className: this.props.managedClasses.settingsHamburgerMenu_flyout_divider
-                        }), this.renderButtonSection()));
+                        }), this.renderButtonSection())));
                         var t
                     }
                     renderCloseButton() {
