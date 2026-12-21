@@ -9004,7 +9004,7 @@
                             className: this.props.managedClasses.settingsHamburgerMenu_flyout_divider
                         }), this.renderShareSection(), this.renderStartShare(), a.createElement(T.iz, {
                             className: this.props.managedClasses.settingsHamburgerMenu_flyout_divider
-                        }), a.createElement(V.nv, {className: t, style: {width: "100%", flexShrink: 0}}, this.renderExtrasPicker()), a.createElement(T.iz, {className: this.props.managedClasses.settingsHamburgerMenu_flyout_divider}), this.renderToggleSection(), a.createElement(T.iz, {
+                        }), a.createElement(V.nv, {className: t, style: {width: "100%", flexShrink: 0, minHeight: "88px"}}, this.renderExtrasPicker()), a.createElement(T.iz, {className: this.props.managedClasses.settingsHamburgerMenu_flyout_divider}), this.renderToggleSection(), a.createElement(T.iz, {
                             className: this.props.managedClasses.settingsHamburgerMenu_flyout_divider
                         }), this.renderButtonSection());
                         var t
