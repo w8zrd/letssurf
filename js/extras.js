@@ -42,7 +42,7 @@ return true;
 document.addEventListener('click', function (e) { var o = e.target && e.target.closest ? e.target.closest('[role="option"]') : null; if (!o) return; var label = (o.textContent || '').trim(); for (var i = 0; i < EXTRAS.length; i++) { if (EXTRAS[i].label === label) { watchAd(EXTRAS[i].id); break; } } }, true);
 function bridge() { return window.LetsSurfAndroid || window.AndroidBridge || window.Android || null; }
 function watchAd(id) {
-if (isActive(id) || pending[id]) return;
+if (pending[id]) return; if (isActive(id)) { activate(id); return; }
 var b = bridge();
 var fn = b && (b.showRewardedAd || b.watchRewardedAd || b.showRewardedExtra);
 if (!fn) { activate(id); return; }
