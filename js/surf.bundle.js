@@ -8991,7 +8991,7 @@
                             className: this.props.managedClasses.settingsHamburgerMenu_flyout_divider
                         }), this.renderThemePicker(), a.createElement(T.iz, {
                             className: this.props.managedClasses.settingsHamburgerMenu_flyout_divider
-                        }), this.renderGameModePicker(), this.renderExtrasPicker(), a.createElement(V.nv, {
+                        }), this.renderGameModePicker(), a.createElement(V.nv, {
                                                         className: this.props.managedClasses.settingsHamburgerMenu_flyout_score
                                                                                 }, (t = this.props.managedClasses.settingsHamburgerMenu_flyout_scoreStar, a.createElement("svg", {
                                                                                                             width: 20,
@@ -9014,7 +9014,7 @@
                             className: this.props.managedClasses.settingsHamburgerMenu_flyout_divider
                         }), this.renderToggleSection(), a.createElement(T.iz, {
                             className: this.props.managedClasses.settingsHamburgerMenu_flyout_divider
-                        }), this.renderButtonSection());
+                        }), this.renderButtonSection())));
                         var t
                     }
                     renderCloseButton() {
@@ -9069,14 +9069,13 @@
                             value: "infinite-boosts",
             displayString: t
         }, a.createElement(I.$m, {id: "safety-shield", value: "safety-shield", displayString: "Safety shield"}), a.createElement(I.$m, {id: "big-mode", value: "big-mode", displayString: "Big surfer"})))
-                                        }
+                                       ) }
                                                             renderGameModePicker() {
                                                                                     const e = q.p.getString("zigzagTitle"),
                                                                                                                 t = q.p.getString("endlessTitle"),
                                                                                                                                             s = q.p.getString("timetrialTitle"),
                                                                                                                                                                         i = this.props.mode,
                                                                                                                                                                                                     o = this.props.gameState === ee.Pause || this.props.gameState === ee.Play;
-                                                                                                                                                                                                                            return a.createElement(a.Fragment, null, a.createElement(P.__, a.createElement(I.$m, {id: "safety-shield", value: "safety-shield", displayString: "Safety shield"}), a.createElement(I.$m, {id: "big-mode", value: "big-mode", displayString: "Big surfer"}))))
                     }
                     renderGameModePicker() {
                         const e = q.p.getString("zigzagTitle"),
