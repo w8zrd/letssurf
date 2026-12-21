@@ -9060,7 +9060,7 @@
                             id: "infinite-boosts",
                             value: "infinite-boosts",
             displayString: t
-        }, a.createElement(I.$m, {id: "safety-shield", value: "safety-shield", displayString: "Safety shield"}), a.createElement(I.$m, {id: "big-mode", value: "big-mode", displayString: "Big surfer"})))
+        }), a.createElement(I.$m, {id: "safety-shield", value: "safety-shield", displayString: "Safety shield"}), a.createElement(I.$m, {id: "big-mode", value: "big-mode", displayString: "Big surfer"}))
                                        ) }
                                                             renderGameModePicker() {
                                                                                     const e = q.p.getString("zigzagTitle"),
