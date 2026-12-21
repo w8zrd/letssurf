@@ -5,14 +5,16 @@
  * How it hooks into the game (see js/surf.bundle.js):
  *   - "konami" was added to the character selectionList, so the cat now shows
  *     up when cycling characters in the menu (it used to be cheat-only).
- *   - changeCharacter() calls LetsSurfCatSkin.onCharacter(name) so this file
- *     can show/hide the lock badge.
+ *   - changeCharacter() calls LetsSurfCatSkin.onCharacter(name).
  *   - Starting a run from the menu with the cat selected is blocked in
  *     changeGameState() while locked; it calls LetsSurfCatSkin.showPurchase().
  *   - The Konami code still works and unlocks the skin (unlock("cheat")).
- *   - While locked, the "Unlock Konami" button replaces the start prompt
- *     ("DOUBLE TAP" on touch, "DOUBLE CLICK" / "SPACEBAR" on desktop) in
- *     that prompt's exact spot.
+ *   - While locked, only the original start prompt text is edited in place:
+ *     "DOUBLE TAP" / "DOUBLE CLICK" / "SPACEBAR" becomes "UNLOCK" and
+ *     "to start playing" becomes "Konami cat". No overlay element is created;
+ *     the original border/no-fill prompt styling is kept, the line stays
+ *     centred, and the prompt is hidden during gameplay and restored
+ *     whenever the cat is not selected, is unlocked, or settings are open.
  *
  * TODO (real payments): replace the "Unlock for testing" button in
  * showPurchase() with a real checkout (e.g. Google Play Billing in the
@@ -30,7 +32,7 @@
   var PRICE = "$0.99";
   var STORAGE_KEY = "letssurf-cat-skin-unlocked";
   var CHARACTER = "konami"; // internal name of the cat in surf.bundle.js
-  var PROMPT_LABELS = ["DOUBLE TAP", "DOUBLE CLICK", "SPACEBAR"];
+  var PROMPT_LABELS = ["DOUBLE TAP", "DOUBLE CLICK", "SPACEBAR", "UNLOCK"];
 
   // Allow re-locking for tests: index.html?resetCatSkin=1
   try {
@@ -40,9 +42,9 @@
   } catch (e) { /* localStorage unavailable -- skin just stays locked */ }
 
   var catSelected = false;
-  var badge = null; var badgeLabel = null;
-  var unlockedNoticeTimer = null;
   var modal = null;
+  var savedPromptText = null;
+  var centredEl = null;
 
   function isUnlocked() {
     try {
@@ -56,13 +58,8 @@
     try {
       window.localStorage.setItem(STORAGE_KEY, "1");
     } catch (e) { /* ignore */ }
-    if (unlockedNoticeTimer) clearTimeout(unlockedNoticeTimer);
-    unlockedNoticeTimer = setTimeout(function () {
-      unlockedNoticeTimer = null;
-      updateBadge();
-    }, 2500);
     closePurchase();
-    updateBadge();
+    updatePrompt();
     window.dispatchEvent(new CustomEvent("letssurf:cat-skin-unlocked", {
       detail: { source: source || "unknown" }
     }));
@@ -72,50 +69,14 @@
     try {
       window.localStorage.removeItem(STORAGE_KEY);
     } catch (e) { /* ignore */ }
-    updateBadge();
+    updatePrompt();
   }
 
-  /* ---------------- badge in the start-prompt spot ---------------- */
-
-  var BADGE_CSS = [
-    "position:fixed",
-    "left:50%",
-    "top:calc(55vh + 30px)",
-    "transform:translateX(-50%)",
-    "z-index:20",
-    "display:none",
-    "align-items:center",
-    "justify-content:center",
-    "gap:8px",
-    "padding:10px 18px",
-    "border:none",
-    "border-radius:999px",
-    "background:rgba(0,0,0,0.78)",
-    "color:#fff",
-    "font:600 16px system-ui,sans-serif",
-    "cursor:pointer",
-    "box-shadow:0 4px 16px rgba(0,0,0,0.35)"
-  ].join(";");
-
-  function buildBadge() {
-    badge = document.createElement("button");
-    badge.id = "cat-skin-badge";
-    badge.type = "button";
-    badge.style.cssText = BADGE_CSS; if (badgeLabel) badgeLabel.style.display = "none";
-    // Keep taps/clicks on the badge from reaching the game's window-level
-    // input handlers (which would start the run / change character).
-    ["click", "mousedown", "touchstart", "touchend"].forEach(function (type) {
-      badge.addEventListener(type, function (e) { e.stopPropagation(); }, false);
-    });
-    badge.addEventListener("click", function () {
-      if (!isUnlocked()) showPurchase();
-    });
-    badgeLabel = document.createElement("span"); badgeLabel.id = "cat-skin-label"; badgeLabel.textContent = "Konami cat"; badgeLabel.style.cssText = "position:fixed;transform:translateY(-50%);z-index:1000;display:none;white-space:nowrap;cursor:pointer;"; badgeLabel.addEventListener("click", function (e) { e.stopPropagation(); if (!isUnlocked()) showPurchase(); }); document.body.appendChild(badge); document.body.appendChild(badgeLabel);
-  }
+  /* ---------------- original prompt text only ---------------- */
 
   function menuVisible() {
-    // The game hides #ui-selector while playing; mirror that so the badge
-    // only appears on the menu.
+    // The game hides #ui-selector while playing; mirror that so the prompt
+    // only shows on the menu, never during gameplay.
     var selector = document.getElementById("ui-selector");
     if (!selector) return true;
     return selector.style.visibility !== "hidden";
@@ -123,9 +84,8 @@
 
   function promptElement() {
     // The start prompt box: "DOUBLE TAP" (touch) rotating with
-    // "DOUBLE CLICK" / "SPACEBAR" (desktop). Pick the smallest element
-    // whose text is exactly one of those labels, so ancestors that merely
-    // contain the prompt are skipped.
+    // "DOUBLE CLICK" / "SPACEBAR" (desktop), or "UNLOCK" once swapped.
+    // Pick the smallest centred element whose text is exactly one label.
     var best = null;
     var bestArea = Infinity;
     var els = document.querySelectorAll("button, div, span");
@@ -133,19 +93,88 @@
       var text = (els[i].textContent || "").trim().toUpperCase();
       if (PROMPT_LABELS.indexOf(text) === -1) continue;
       var r = els[i].getBoundingClientRect();
-      if (r.width < 40 || r.height < 10) continue; var cx = r.left + r.width / 2; if (cx < window.innerWidth * 0.2 || cx > window.innerWidth * 0.8) continue;
+      if (r.width < 40 || r.height < 10) continue;
+      var cx = r.left + r.width / 2;
+      if (cx < window.innerWidth * 0.2 || cx > window.innerWidth * 0.8) continue;
       var area = r.width * r.height;
       if (area < bestArea) { best = els[i]; bestArea = area; }
     }
     return best;
   }
 
-  function toStartElement() { var best = null; var bestArea = Infinity; var els = document.querySelectorAll("div, span"); for (var i = 0; i < els.length; i++) { if ((els[i].textContent || "").indexOf("to start playing") === -1) continue; var r = els[i].getBoundingClientRect(); if (r.height === 0 || r.height >= 80) continue; var a = r.width * r.height; if (a < bestArea) { best = els[i]; bestArea = a; } } return best; } function setPromptHidden(hidden) {
+  function toStartElement() {
+    var best = null;
+    var bestArea = Infinity;
+    var els = document.querySelectorAll("div, span");
+    for (var i = 0; i < els.length; i++) {
+      var text = els[i].textContent || "";
+      if (text.indexOf("to start playing") === -1 && text.indexOf("Konami cat") === -1) continue;
+      var r = els[i].getBoundingClientRect();
+      if (r.height === 0 || r.height >= 80) continue;
+      var a = r.width * r.height;
+      if (a < bestArea) { best = els[i]; bestArea = a; }
+    }
+    return best;
+  }
+
+  function replaceText(el, from, to) {
+    if (!el || !from) return;
+    var walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    var node;
+    while ((node = walker.nextNode())) {
+      if (node.nodeValue.indexOf(from) !== -1) {
+        node.nodeValue = node.nodeValue.replace(from, to);
+      }
+    }
+  }
+
+  function centrePromptRow(prompt, toStart) {
+    if (!prompt || !toStart) return;
+    var row = prompt.parentElement;
+    while (row && !row.contains(toStart)) row = row.parentElement;
+    if (!row || row === document.body) return;
+    if (row.getBoundingClientRect().height >= 100) return;
+    centredEl = row;
+    row.style.justifyContent = "center";
+    row.style.textAlign = "center";
+  }
+
+  function swapPromptText() {
+    var prompt = promptElement();
+    var toStart = toStartElement();
+    if (prompt) {
+      var text = (prompt.textContent || "").trim().toUpperCase();
+      if (text !== "UNLOCK") savedPromptText = text;
+      replaceText(prompt, text, "UNLOCK");
+      prompt.style.cursor = "pointer";
+    }
+    replaceText(toStart, "to start playing", "Konami cat");
+    centrePromptRow(prompt, toStart);
+  }
+
+  function restorePromptText() {
+    var prompt = promptElement();
+    if (prompt) {
+      replaceText(prompt, "UNLOCK", savedPromptText || "DOUBLE TAP");
+      prompt.style.cursor = "";
+    }
+    replaceText(toStartElement(), "Konami cat", "to start playing");
+    if (centredEl) {
+      centredEl.style.justifyContent = "";
+      centredEl.style.textAlign = "";
+      centredEl = null;
+    }
+  }
+
+  function setPromptHidden(hidden) {
     var prompt = promptElement();
     if (prompt) prompt.style.visibility = hidden ? "hidden" : "";
     var els = document.querySelectorAll("div, span");
     for (var i = 0; i < els.length; i++) {
-      var r = els[i].getBoundingClientRect(); if ((els[i].textContent || "").indexOf("to start playing") !== -1 && r.height > 0 && r.height < 80 && r.width < 700) {
+      var text = els[i].textContent || "";
+      if (text.indexOf("to start playing") === -1 && text.indexOf("Konami cat") === -1) continue;
+      var r = els[i].getBoundingClientRect();
+      if (r.height > 0 && r.height < 80 && r.width < 700) {
         els[i].style.visibility = hidden ? "hidden" : "";
       }
     }
@@ -155,7 +184,7 @@
   function lockedKonami() { return catSelected && !isUnlocked() && menuVisible(); }
   function blockDoubleTap(e) {
     if (!lockedKonami()) return;
-    if (e.target && e.target.closest && e.target.closest('button, a, #cat-skin-badge, [role="option"], [role="listbox"], [role="switch"], label, input')) return;
+    if (e.target && e.target.closest && e.target.closest('button, a, [role="option"], [role="listbox"], [role="switch"], label, input')) return;
     var now = Date.now();
     if (e.type === "dblclick" || now - lastTapAt < 400) {
       e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();
@@ -166,6 +195,16 @@
   document.addEventListener("dblclick", blockDoubleTap, true);
   document.addEventListener("touchend", blockDoubleTap, true);
   document.addEventListener("mousedown", blockDoubleTap, true);
+
+  // Clicking/tapping the UNLOCK prompt itself opens the purchase dialog.
+  document.addEventListener("click", function (e) {
+    if (!lockedKonami() || modal) return;
+    var prompt = promptElement();
+    if (prompt && (prompt === e.target || prompt.contains(e.target))) {
+      e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();
+      showPurchase();
+    }
+  }, true);
 
   function sidebarOpen() {
     var els = document.querySelectorAll("button, a");
@@ -180,52 +219,20 @@
     return false;
   }
 
-  function updateBadge() {
-    if (!badge) return;
-    badge.style.cssText = BADGE_CSS; if (badgeLabel) badgeLabel.style.display = "none";
-    if (!menuVisible()) { setPromptHidden(true); badge.style.display = "none"; return; } if (!catSelected || sidebarOpen()) {
-      setPromptHidden(false);
-      badge.style.display = "none";
+  function updatePrompt() {
+    if (!menuVisible()) {
+      // Gameplay: original text restored and prompt row hidden.
+      restorePromptText();
+      setPromptHidden(true);
       return;
     }
-    if (isUnlocked() && !unlockedNoticeTimer) {
+    if (!catSelected || sidebarOpen() || isUnlocked()) {
+      restorePromptText();
       setPromptHidden(false);
-      badge.style.display = "none";
       return;
     }
-    badge.style.display = "flex";
-    if (isUnlocked()) {
-      setPromptHidden(false);
-      badge.textContent = "Konami cat unlocked";
-      badge.style.cursor = "default";
-      return;
-    }
-    badge.textContent = "UNLOCK";
-    badge.style.cursor = "pointer";
-    var prompt = promptElement();
-    if (!prompt) { setPromptHidden(false); return; }
-    var r = prompt.getBoundingClientRect();
-    var cs = getComputedStyle(prompt);
-    // Replace the prompt in its exact spot: same box, same border/radius.
-    setPromptHidden(true);
-    badge.style.width = r.width + "px";
-    badge.style.height = r.height + "px";
-    badge.style.boxSizing = "border-box";
-    badge.style.whiteSpace = "nowrap";
-    badge.style.overflow = "hidden";
-    badge.style.fontSize = cs.fontSize; badge.style.fontWeight = cs.fontWeight; badge.style.fontFamily = cs.fontFamily;
-    badge.style.letterSpacing = cs.letterSpacing;
-    badge.style.padding = "0 6px";
-    badge.style.gap = "6px";
-    badge.style.left = (r.left + r.width / 2) + "px";
-    badge.style.top = (r.top + r.height / 2) + "px";
-    badge.style.transform = "translate(-50%, -50%)";
-    badge.style.zIndex = "1000";
-    badge.style.borderTop = cs.borderTop;
-    badge.style.borderRight = cs.borderRight;
-    badge.style.borderBottom = cs.borderBottom;
-    badge.style.borderLeft = cs.borderLeft;
-    badge.style.borderRadius = cs.borderRadius; if (badgeLabel) { var ts = toStartElement(); var gap = 14; if (ts) { var tcs = getComputedStyle(ts); badgeLabel.style.font = tcs.font; badgeLabel.style.color = tcs.color; badgeLabel.style.letterSpacing = tcs.letterSpacing; var g = ts.getBoundingClientRect().left - r.right; if (g >= 4 && g <= 40) gap = g; } badgeLabel.style.display = "block"; badgeLabel.style.left = (r.right + gap) + "px"; badgeLabel.style.top = (r.top + r.height / 2) + "px"; }
+    setPromptHidden(false);
+    swapPromptText();
   }
 
   /* ---------------- purchase placeholder dialog ---------------- */
@@ -321,18 +328,17 @@
   function onCharacter(name) {
     catSelected = name === CHARACTER;
     if (!catSelected) closePurchase();
-    updateBadge();
+    updatePrompt();
   }
 
   function init() {
-    buildBadge();
-    // If the cat was the saved character, show the badge right away
+    // If the cat was the saved character, swap the prompt right away
     // (changeCharacter also fires on load, this is just belt-and-braces).
     try {
       var stats = JSON.parse(window.localStorage.getItem("surfstats") || "{}");
       if (stats.currentCharacter === 7) catSelected = true;
     } catch (e) { /* ignore */ }
-    updateBadge();
+    updatePrompt();
 
     // Follow menu <-> playing transitions via the selector's visibility.
     var tries = 0;
@@ -340,12 +346,12 @@
       var selector = document.getElementById("ui-selector");
       if (selector) {
         window.clearInterval(timer);
-        setInterval(updateBadge, 500);
-        new MutationObserver(updateBadge).observe(selector, {
+        setInterval(updatePrompt, 500);
+        new MutationObserver(updatePrompt).observe(selector, {
           attributes: true,
           attributeFilter: ["style"]
         });
-        updateBadge();
+        updatePrompt();
       } else if (++tries > 40) {
         window.clearInterval(timer);
       }
