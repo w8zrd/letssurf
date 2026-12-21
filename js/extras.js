@@ -156,6 +156,37 @@ if (anchor) anchor.parentNode.insertBefore(section, anchor);
 else how.parentNode.insertBefore(section, how);
 return section;
 }
+function selectorButton() {
+var buttons = document.querySelectorAll('button[aria-haspopup]');
+for (var i = 0; i < buttons.length; i++) {
+if (buttons[i].id === 'letssurf-extras-toggle') continue;
+var rect = buttons[i].getBoundingClientRect();
+if (rect.width > 80 && rect.height > 20) return buttons[i];
+}
+return null;
+}
+function styleLikeSelector(el) {
+var selector = selectorButton();
+var cs = selector ? getComputedStyle(selector) : null;
+var props = {
+'background-color': cs ? cs.backgroundColor : '#2b2b2b',
+'color': '#fff',
+'border-top': cs ? cs.borderTop : '1px solid #555',
+'border-right': cs ? cs.borderRight : '1px solid #555',
+'border-bottom': cs ? cs.borderBottom : '1px solid #555',
+'border-left': cs ? cs.borderLeft : '1px solid #555',
+'border-radius': cs ? cs.borderRadius : '4px',
+'padding': cs ? cs.padding : '6px 10px',
+'font-family': cs ? cs.fontFamily : 'inherit',
+'font-size': cs ? cs.fontSize : '14px',
+'font-weight': cs ? cs.fontWeight : '400',
+'line-height': cs ? cs.lineHeight : '20px',
+'min-height': cs ? cs.height : '32px',
+'box-shadow': cs ? cs.boxShadow : 'none'
+};
+Object.keys(props).forEach(function (name) { el.style.setProperty(name, props[name], 'important'); });
+el.querySelectorAll('*').forEach(function (child) { child.style.setProperty('color', '#fff', 'important'); });
+}
 function renderRows() {
 var section = ensureSection();
 if (!section) return;
@@ -165,14 +196,19 @@ var rows = section.querySelector('#letssurf-extras-rows');
 rows.textContent = '';
 var chevronEl = section.querySelector('#letssurf-extras-chevron');
 if (chevronEl) chevronEl.textContent = extrasOpen ? '\u25b4' : '\u25be';
-if (!extrasOpen) return;
+section.style.position = 'relative';
+var toggle = section.querySelector('#letssurf-extras-toggle');
+if (toggle) { styleLikeSelector(toggle); toggle.style.setProperty('display', 'flex', 'important'); toggle.style.setProperty('align-items', 'center', 'important'); toggle.style.setProperty('width', '100%', 'important'); }
+rows.style.cssText = 'position:absolute;left:0;right:0;top:calc(100% + 2px);z-index:1000;background:#252526;color:#fff;border:1px solid #555;border-radius:4px;box-shadow:0 8px 24px rgba(0,0,0,.5);padding:4px;box-sizing:border-box;';
+if (!extrasOpen) { rows.style.display = 'none'; return; }
+rows.style.display = 'block';
 EXTRAS.forEach(function (extra) {
 var active = isActive(extra.id);
 var row = document.createElement('div');
-row.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 0;';
+row.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px;color:#fff;border-radius:2px;';
 var left = document.createElement('div');
 var name = document.createElement('div');
-if (style) { name.style.font = style.font; name.style.color = 'inherit'; }
+if (style) { name.style.font = style.font; name.style.setProperty('color', '#fff', 'important'); }
 name.textContent = (active ? '\u2713 ' : '') + extra.label;
 var note = document.createElement('div');
 note.style.cssText = 'font-size:12px;opacity:.75;margin-top:2px;';
@@ -184,8 +220,9 @@ button.type = 'button';
 button.textContent = active ? 'Active \u2713' : (pending[extra.id] ? 'Loading ad\u2026' : 'Watch ad');
 button.disabled = active || !!pending[extra.id];
 button.style.cssText = 'background:#2b2b2b;color:#fff;border:1px solid #555;border-radius:4px;padding:6px 10px;cursor:pointer;white-space:nowrap;';
+styleLikeSelector(button);
 button.addEventListener('mousedown', function (e) { e.stopPropagation(); });
-if (style) { button.style.font = style.font; button.style.color = '#fff'; }
+if (style) { button.style.font = style.font; button.style.setProperty('color', '#fff', 'important'); }
 if (button.disabled) button.style.opacity = '.7';
 button.addEventListener('click', function (e) { e.stopPropagation(); watchAd(extra.id); });
 row.appendChild(left);
@@ -237,6 +274,7 @@ start.style.border = '1px solid #3b3b3b';
 start.style.borderRadius = '4px';
 start.style.padding = '6px 14px';
 }
+styleLikeSelector(start);
 start.style.display = 'inline-flex';
 start.style.alignItems = 'center';
 start.style.justifyContent = 'center';
@@ -249,8 +287,9 @@ var sr = start.getBoundingClientRect();
 var cr = closes[i].getBoundingClientRect();
 if (Math.abs(cr.top - sr.top) > 80) continue;
 var delta = (sr.top + sr.height / 2) - (cr.top + cr.height / 2);
-if (Math.abs(delta) > 1 && !closes[i].dataset.letssurfAligned) {
-closes[i].style.transform = 'translateY(' + delta + 'px)';
+var current = parseFloat((closes[i].style.transform.match(/translateY\(([-\d.]+)px\)/) || [])[1] || 0);
+if (Math.abs(delta) > 0.5) {
+closes[i].style.transform = 'translateY(' + (current + delta) + 'px)';
 closes[i].dataset.letssurfAligned = '1';
 }
 break;
@@ -258,6 +297,8 @@ break;
 }
 function tick() {
 styleStartButton();
+var catBadge = document.getElementById('cat-skin-badge');
+if (catBadge && howToPlayButton()) catBadge.style.display = 'none';
 var menu = !!startButton();
 if (menu) wasMenu = true;
 else if (wasMenu) { wasMenu = false; if (activeIds().length) onRunStart(); }

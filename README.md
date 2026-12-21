@@ -25,7 +25,7 @@ On Chrome Android, a notification may appear at the bottom of the screen.
 - Mobile support. The game is responsive to most screen sizes.
 - Show touch instructions for touch screens as default.
 
-## Cat skin ($0.99, test build)
+## Konami cat ($0.99, test build)
 The cat character (`konami`, character index 7 — previously only reachable
 with the Konami code) now appears in the menu character selector, locked
 behind a **$0.99** badge under the character.

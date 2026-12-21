@@ -1,5 +1,5 @@
 /*
- * Cat skin ("konami" character) — visible in the character selector, locked
+ * Konami cat ("konami" character) — visible in the character selector, locked
  * behind a $0.99 purchase placeholder.
  *
  * How it hooks into the game (see js/surf.bundle.js):
@@ -113,20 +113,23 @@
 
   function updateBadge() {
     if (!badge) return;
-    if (!catSelected || !menuVisible()) {
+    var sidebarOpen = Array.prototype.some.call(document.querySelectorAll('button, a'), function (el) { return (el.textContent || '').trim() === 'How to play'; });
+    if (!catSelected || !menuVisible() || sidebarOpen) {
       badge.style.display = "none";
       return;
     }
     if (isUnlocked() && !unlockedNoticeTimer) { badge.style.display = "none"; return; }
     badge.style.display = "flex";
+    var doubleTap = Array.prototype.filter.call(document.querySelectorAll('button, div, span'), function (el) { return (el.textContent || '').trim().toUpperCase() === 'DOUBLE TAP'; })[0];
+    if (doubleTap) { var dt = getComputedStyle(doubleTap); ['background-color','color','border-top','border-right','border-bottom','border-left','border-radius','padding','font-family','font-size','font-weight','letter-spacing','text-transform'].forEach(function (name) { badge.style.setProperty(name, dt.getPropertyValue(name), 'important'); }); }
     if (isUnlocked()) {
-      badge.textContent = "Cat skin unlocked";
+      badge.textContent = "Konami cat unlocked";
       badge.style.cursor = "default";
     } else {
       badge.innerHTML =
         '<svg width="14" height="16" viewBox="0 0 14 16" aria-hidden="true">' +
         '<path fill="#fff" d="M7 0a4 4 0 0 0-4 4v2H2a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1V7a1 1 0 0 0-1-1h-1V4a4 4 0 0 0-4-4zm-2 6V4a2 2 0 1 1 4 0v2H5z"/></svg>' +
-        "<span>Cat skin &middot; " + PRICE + "</span>";
+        "<span>Konami cat &middot; " + PRICE + "</span>";
       badge.style.cursor = "pointer";
     }
   }
@@ -164,7 +167,7 @@
       "box-shadow:0 12px 40px rgba(0,0,0,0.4)"
     ].join(";");
     card.innerHTML =
-      '<div style="font-size:22px;font-weight:700;margin-bottom:4px">Cat skin</div>' +
+      '<div style="font-size:22px;font-weight:700;margin-bottom:4px">Konami cat</div>' +
       '<div style="font-size:18px;font-weight:600;color:#0078d4;margin-bottom:12px">' + PRICE + "</div>" +
       '<p style="font-size:15px;line-height:1.45;margin:0 0 8px">' +
       "Purchases aren't connected yet in this test build, so " +
