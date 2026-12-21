@@ -189,8 +189,6 @@ function tick() {
 addWatchAdButtons();
 decorateExtras();
 styleStartButton();
-var catBadge = document.getElementById('cat-skin-badge');
-if (catBadge && howToPlayButton()) catBadge.style.display = 'none';
 var menu = !!startButton();
 if (menu) wasMenu = true;
 else if (wasMenu) { wasMenu = false; if (activeIds().length) onRunStart(); }
