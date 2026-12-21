@@ -23,7 +23,6 @@ var pending = {};
 var applied = [];
 var appliedAt = 0;
 var wasMenu = false;
-var extrasOpen = false;
 function activeIds() {
 try {
 var ids = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
@@ -33,10 +32,8 @@ return Array.isArray(ids) ? ids.filter(function (id) { return EXTRAS.some(functi
 function save(ids) { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(ids)); } catch (e) {} }
 function isActive(id) { return activeIds().indexOf(id) !== -1; }
 function activate(id) {
-var ids = activeIds();
 save([id]);
 delete pending[id];
- 
 return true;
 }
 document.addEventListener('click', function (e) { var o = e.target && e.target.closest ? e.target.closest('[role="option"]') : null; if (!o) return; var label = (o.textContent || '').trim(); for (var i = 0; i < EXTRAS.length; i++) { if (label.indexOf(EXTRAS[i].label) === 0) { watchAd(EXTRAS[i].id); break; } } }, true);
@@ -46,19 +43,18 @@ if (pending[id]) return; if (isActive(id)) { activate(id); return; }
 var b = bridge();
 var fn = b && (b.showRewardedAd || b.watchRewardedAd || b.showRewardedExtra);
 if (!fn) { activate(id); return; }
-if (pending[id]) return true; pending[id] = true;
- 
+pending[id] = true;
 try {
 var result = fn.call(b, id);
 if (result && typeof result.then === 'function') {
 result.then(function (ok) {
-if (ok === false) { delete pending[id];   } else { activate(id); }
-}, function () { delete pending[id];   });
+if (ok === false) { delete pending[id]; } else { activate(id); }
+}, function () { delete pending[id]; });
 } else if (result === true) { activate(id); }
-else if (result === false) { delete pending[id];   }
-} catch (e) { delete pending[id];   }
+else if (result === false) { delete pending[id]; }
+} catch (e) { delete pending[id]; }
 }
-function onRunStart(game, owner) {
+function onRunStart(game) {
 var ids = activeIds();
 if (!ids.length) return ids;
 applied = [];
@@ -77,7 +73,6 @@ game.cheat.used = true;
 }
 } catch (e) {}
 });
- 
 return ids;
 }
 function howToPlayButton() {
@@ -93,15 +88,6 @@ span.setAttribute('aria-hidden', 'true');
 span.style.cssText = 'display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;flex:0 0 20px;font-size:20px;line-height:20px;';
 span.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"><path d="M12 3c1 3-2 4.5-2 7a2 2 0 0 0 4 0c0-1-.5-1.8-1-2.5C15 9 17 11 17 14a5 5 0 0 1-10 0c0-4 4-6 5-11z"/></svg>';
 return span;
-}
-  var scheduled = false;
-function schedule() {
-if (scheduled) return;
-scheduled = true;
-requestAnimationFrame(function () {
-scheduled = false;
-if (howToPlayButton() && !document.getElementById('letssurf-extras'))  
-});
 }
 function startButton() {
 var buttons = document.querySelectorAll('button, a');
@@ -138,7 +124,6 @@ start.style.border = '1px solid #3b3b3b';
 start.style.borderRadius = '4px';
 start.style.padding = '6px 14px';
 }
-styleLikeSelector(start);
 start.style.display = 'inline-flex';
 start.style.alignItems = 'center';
 start.style.justifyContent = 'center';
@@ -150,11 +135,19 @@ for (var i = 0; i < closes.length; i++) {
 var sr = start.getBoundingClientRect();
 var cr = closes[i].getBoundingClientRect();
 if (Math.abs(cr.top - sr.top) > 80) continue;
-var delta = (sr.top + sr.height / 2) - (cr.top + cr.height / 2);
-var current = parseFloat((closes[i].style.transform.match(/translateY\(([-\d.]+)px\)/) || [])[1] || 0);
-if (Math.abs(delta) > 0.5) {
-closes[i].style.transform = 'translate(-8px, ' + (current + delta) + 'px)';
-closes[i].dataset.letssurfAligned = '1';
+var panel = start.parentElement;
+while (panel && !panel.contains(closes[i])) panel = panel.parentElement;
+if (!panel || panel === document.body) break;
+var pr = panel.getBoundingClientRect();
+if (pr.width < 50) break;
+var leftGap = sr.left - pr.left;
+var dx = (pr.right - leftGap) - cr.right;
+var dy = (sr.top + sr.height / 2) - (cr.top + cr.height / 2);
+var m = closes[i].style.transform.match(/translate\(([\-\d.]+)px,\s*([\-\d.]+)px\)/);
+var curX = m ? parseFloat(m[1]) : 0;
+var curY = m ? parseFloat(m[2]) : 0;
+if (Math.abs(dx) > 0.5 || Math.abs(dy) > 0.5) {
+closes[i].style.transform = 'translate(' + (curX + dx) + 'px, ' + (curY + dy) + 'px)';
 }
 break;
 }
@@ -165,11 +158,35 @@ for (var i = 0; i < labels.length; i++) {
 if ((labels[i].textContent || '').trim() !== 'Extras') continue;
 var label = labels[i];
 if (!label.querySelector('.letssurf-extras-flame')) { var flame = document.createElement('span'); flame.className = 'letssurf-extras-flame'; flame.innerHTML = fireIcon().innerHTML; flame.style.cssText = 'display:inline-flex;width:20px;height:20px;vertical-align:-4px;margin-right:6px;'; label.insertBefore(flame, label.firstChild); }
-if (!document.getElementById('letssurf-extras-note') && label.nextElementSibling) { var note = document.createElement('div'); note.id = 'letssurf-extras-note'; note.textContent = 'One-time \u00b7 Next run only'; note.style.cssText = 'font-size:12px;color:#fff;opacity:1;margin-top:4px;'; label.nextElementSibling.parentNode.insertBefore(note, label.nextElementSibling.nextSibling); }
+if (!document.getElementById('letssurf-extras-note') && label.nextElementSibling) { var note = document.createElement('div'); note.id = 'letssurf-extras-note'; note.textContent = 'One-time \u00b7 Next run only'; note.style.cssText = 'font-size:12px;color:#444;opacity:1;margin-top:4px;'; label.nextElementSibling.parentNode.insertBefore(note, label.nextElementSibling.nextSibling); }
 break;
 }
 }
-function addWatchAdButtons() { var opts = document.querySelectorAll('[role="option"]'); for (var i = 0; i < opts.length; i++) { var opt = opts[i]; if (opt.querySelector('.letssurf-watch-ad-btn')) continue; var text = (opt.textContent || '').trim(); for (var j = 0; j < EXTRAS.length; j++) { if (text.indexOf(EXTRAS[j].label) === 0) { opt.style.display = 'flex'; opt.style.alignItems = 'center'; opt.style.justifyContent = 'space-between'; opt.style.gap = '12px'; var btn = document.createElement('button'); btn.type = 'button'; btn.className = 'letssurf-watch-ad-btn'; btn.textContent = '\u25B6 Watch ad'; btn.style.cssText = 'flex:0 0 auto;margin-left:auto;padding:3px 10px;border:1px solid rgba(255,255,255,.65);border-radius:999px;background:rgba(255,255,255,.14);color:#fff;font-size:12px;font-weight:600;line-height:1.4;cursor:pointer;white-space:nowrap;'; opt.appendChild(btn); break; } } } } function tick() { addWatchAdButtons();
+function addWatchAdButtons() {
+var opts = document.querySelectorAll('[role="option"]');
+for (var i = 0; i < opts.length; i++) {
+var opt = opts[i];
+if (opt.querySelector('.letssurf-watch-ad-btn')) continue;
+var text = (opt.textContent || '').trim();
+for (var j = 0; j < EXTRAS.length; j++) {
+if (text.indexOf(EXTRAS[j].label) !== 0) continue;
+opt.style.display = 'flex';
+opt.style.alignItems = 'center';
+opt.style.justifyContent = 'space-between';
+opt.style.gap = '12px';
+var btn = document.createElement('button');
+btn.type = 'button';
+btn.className = 'letssurf-watch-ad-btn';
+btn.textContent = '\u25B6 Watch ad';
+btn.style.cssText = 'flex:0 0 auto;margin-left:auto;padding:3px 10px;border:1px solid #9ec9ef;border-radius:999px;background:#e8f3fe;color:#0067c0;font-size:12px;font-weight:600;line-height:1.4;cursor:pointer;white-space:nowrap;';
+btn.addEventListener('click', function (e) { e.stopPropagation(); });
+opt.appendChild(btn);
+break;
+}
+}
+}
+function tick() {
+addWatchAdButtons();
 decorateExtras();
 styleStartButton();
 var catBadge = document.getElementById('cat-skin-badge');
@@ -181,13 +198,8 @@ if (applied.length && menu && Date.now() - appliedAt > 3000) {
 applied.forEach(function (extra) { if (window.LetsSurfApplyExtra) window.LetsSurfApplyExtra(extra.cheat, false); });
 applied = [];
 }
-schedule();
 }
-function init() {
-setInterval(tick, 500);
-schedule();
-if (document.body) new MutationObserver(schedule).observe(document.body, { childList: true, subtree: true });
-}
+function init() { setInterval(tick, 500); tick(); }
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
 else init();
 window.LetsSurfExtras = {
@@ -198,6 +210,6 @@ activate: activate,
 watchAd: watchAd,
 onRewardEarned: activate,
 onRunStart: onRunStart,
-clear: function () { save([]);   }
+clear: function () { save([]); }
 };
 })();
