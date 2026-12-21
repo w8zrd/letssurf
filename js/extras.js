@@ -178,7 +178,7 @@ var btn = document.createElement('button');
 btn.type = 'button';
 btn.className = 'letssurf-watch-ad-btn';
 btn.textContent = '\u25B6 Watch ad';
-btn.style.cssText = 'flex:0 0 auto;margin-left:auto;padding:3px 10px;border:1px solid #9ec9ef;border-radius:999px;background:#e8f3fe;color:#0067c0;font-size:12px;font-weight:600;line-height:1.4;cursor:pointer;white-space:nowrap;';
+btn.style.cssText = 'flex:0 0 auto;margin-left:auto;cursor:pointer;white-space:nowrap;'; var copy = findButton('Copy'); if (copy) { var cs = getComputedStyle(copy); btn.style.backgroundColor = cs.backgroundColor; btn.style.color = cs.color; btn.style.border = cs.border; btn.style.borderRadius = cs.borderRadius; btn.style.padding = cs.padding; btn.style.font = cs.font; btn.style.minHeight = cs.height; } else { btn.style.backgroundColor = '#3b3b3b'; btn.style.color = '#fff'; btn.style.border = '1px solid #3b3b3b'; btn.style.borderRadius = '4px'; btn.style.padding = '6px 14px'; }
 btn.addEventListener('click', function (e) { e.stopPropagation(); });
 opt.appendChild(btn);
 break;
@@ -197,7 +197,7 @@ applied.forEach(function (extra) { if (window.LetsSurfApplyExtra) window.LetsSur
 applied = [];
 }
 }
-function init() { setInterval(tick, 500); tick(); }
+function watchDropdown() { new MutationObserver(function (muts) { for (var i = 0; i < muts.length; i++) { var nodes = muts[i].addedNodes; for (var j = 0; j < nodes.length; j++) { var n = nodes[j]; if (n.nodeType === 1 && ((n.matches && n.matches('[role="option"]')) || (n.querySelector && n.querySelector('[role="option"]')))) { addWatchAdButtons(); return; } } } }).observe(document.documentElement, { childList: true, subtree: true }); } function init() { watchDropdown(); setInterval(tick, 500); tick(); }
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
 else init();
 window.LetsSurfExtras = {
