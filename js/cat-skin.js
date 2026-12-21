@@ -136,7 +136,7 @@
     if (isUnlocked() && !unlockedNoticeTimer) { badge.style.display = "none"; return; }
     badge.style.display = "flex";
     var doubleTap = Array.prototype.filter.call(document.querySelectorAll('button, div, span'), function (el) { return (el.textContent || '').trim().toUpperCase() === 'DOUBLE TAP'; })[0];
-    if (doubleTap) { var dtRect = doubleTap.getBoundingClientRect(); if (!isUnlocked() && dtRect.width) { badge.style.position = 'fixed'; badge.style.left = (dtRect.left + dtRect.width / 2) + 'px'; badge.style.top = (dtRect.top + dtRect.height / 2) + 'px'; badge.style.transform = 'translate(-50%, -50%)'; badge.style.zIndex = '1000'; } var dt = getComputedStyle(doubleTap); ['background-color','color','border-top','border-right','border-bottom','border-left','border-radius','padding','font-family','font-size','font-weight','letter-spacing','text-transform'].forEach(function (name) { badge.style.setProperty(name, dt.getPropertyValue(name), 'important'); }); }
+    if (doubleTap) { var dtRect = doubleTap.getBoundingClientRect(); if (!isUnlocked() && dtRect.width) { badge.style.position = 'fixed'; badge.style.setProperty('width', dtRect.width + 'px', 'important'); badge.style.setProperty('height', dtRect.height + 'px', 'important'); badge.style.setProperty('min-width', '0', 'important'); badge.style.setProperty('max-width', dtRect.width + 'px', 'important'); badge.style.setProperty('box-sizing', 'border-box', 'important'); badge.style.setProperty('white-space', 'nowrap', 'important'); badge.style.setProperty('overflow', 'hidden', 'important'); badge.style.setProperty('font-size', '12px', 'important'); badge.style.setProperty('padding', '0 6px', 'important'); badge.style.left = (dtRect.left + dtRect.width / 2) + 'px'; badge.style.top = (dtRect.top + dtRect.height / 2) + 'px'; badge.style.transform = 'translate(-50%, -50%)'; badge.style.zIndex = '1000'; } var dt = getComputedStyle(doubleTap); ['background-color','color','border-top','border-right','border-bottom','border-left','border-radius','padding','font-family','font-size','font-weight','letter-spacing','text-transform'].forEach(function (name) { badge.style.setProperty(name, dt.getPropertyValue(name), 'important'); }); }
     if (isUnlocked()) {
       badge.textContent = "Konami cat unlocked";
       badge.style.cursor = "default";
@@ -144,7 +144,7 @@
       badge.innerHTML =
         '<svg width="14" height="16" viewBox="0 0 14 16" aria-hidden="true">' +
         '<path fill="#fff" d="M7 0a4 4 0 0 0-4 4v2H2a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1V7a1 1 0 0 0-1-1h-1V4a4 4 0 0 0-4-4zm-2 6V4a2 2 0 1 1 4 0v2H5z"/></svg>' +
-        "<span>Konami cat &middot; " + PRICE + "</span>";
+        "<span>Unlock Konami &middot; " + PRICE + "</span>";
       badge.style.cursor = "pointer";
     }
   }
@@ -261,7 +261,7 @@
       var selector = document.getElementById("ui-selector");
       if (selector) {
         window.clearInterval(timer);
-        new MutationObserver(updateBadge).observe(selector, {
+        setInterval(updateBadge, 500); new MutationObserver(updateBadge).observe(selector,{
           attributes: true,
           attributeFilter: ["style"]
         });
