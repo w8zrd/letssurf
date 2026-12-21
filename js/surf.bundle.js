@@ -9050,7 +9050,7 @@
                    renderExtrasPicker() {
                         const e = "Infinite lives",
                             t = "Infinite boosts",
-                            i = window.LetsSurfExtras && window.LetsSurfExtras.activeIds().length ? window.LetsSurfExtras.activeIds() : ["infinite-lives"],
+                            i = window.LetsSurfExtras && window.LetsSurfExtras.activeIds().length ? window.LetsSurfExtras.activeIds()[0] : "infinite-lives",
                             o = this.props.gameState === Q.Play;
                         return a.createElement(a.Fragment, null, a.createElement(P.__, {
                             className: this.props.managedClasses.settingsHamburgerMenu_flyout_label
@@ -9058,7 +9058,7 @@
                             jssStyleSheet: u.O0,
                             menu: u.gj,
                             onValueChange: (e, t) => { if (window.LetsSurfExtras) window.LetsSurfExtras.watchAd(t.value); this.forceUpdate(); },
-                            selectedItems: i,
+                            selectedItems: [i],
                             disabled: o
                         }, a.createElement(I.$m, {
                             id: "infinite-lives",
