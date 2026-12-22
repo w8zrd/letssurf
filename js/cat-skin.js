@@ -432,7 +432,7 @@ resumePromptVisible = function () {
   var els = document.querySelectorAll("div, span, p, button, a, li, h1, h2, h3");
   for (var i = 0; i < els.length; i++) {
     var t = (els[i].textContent || "").trim();
-    if (t.length < 120 && /resume/i.test(t) &&
+    if (t.length < 120 && /resume|play again/i.test(t) &&
         els[i].getClientRects().length > 0) {
       return true;
     }
