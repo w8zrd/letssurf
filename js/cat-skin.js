@@ -143,9 +143,9 @@
     var prompt = promptElement();
     var toStart = toStartElement();
     if (prompt) {
-      var text = (prompt.textContent || "").trim().toUpperCase();
-      if (text !== "UNLOCK") savedPromptText = text;
-      replaceText(prompt, text, "UNLOCK");
+      var raw = (prompt.textContent || "").trim(); var text = raw.toUpperCase();
+      if (text !== "UNLOCK") savedPromptText = raw;
+      replaceText(prompt, raw, "UNLOCK");
       prompt.style.cursor = "pointer";
     }
     replaceText(toStart, "to start playing", "Konami cat");
