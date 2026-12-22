@@ -211,3 +211,58 @@ onRunStart: onRunStart,
 clear: function () { save([]); }
 };
 })();
+
+// Extras: no dropdown. One box with four rows, each with its own Watch ad button.
+(function () {
+  var api = window.LetsSurfExtras;
+  if (!api) return;
+  function renderExtrasBox() {
+    var labels = document.querySelectorAll('div, span, label');
+    var label = null;
+    var dropdown = null;
+    for (var i = 0; i < labels.length; i++) {
+      var text = (labels[i].textContent || '').trim();
+      if (text.indexOf('Extras') !== 0 || text.length > 20 || !labels[i].nextElementSibling) continue;
+      var siblingText = (labels[i].nextElementSibling.textContent || '').trim();
+      var isDropdown = api.EXTRAS.some(function (extra) { return siblingText.indexOf(extra.label) !== -1; });
+      if (isDropdown) { label = labels[i]; dropdown = labels[i].nextElementSibling; break; }
+    }
+    if (!label || !dropdown) return;
+    dropdown.style.display = 'none';
+    var box = document.getElementById('letssurf-extras-box');
+    if (!box) {
+      box = document.createElement('div');
+      box.id = 'letssurf-extras-box';
+      box.style.cssText = 'border:1px solid #8a8886;border-radius:4px;overflow:hidden;color:inherit;';
+      api.EXTRAS.forEach(function (extra, index) {
+        var row = document.createElement('div');
+        row.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:12px;padding:7px 10px;' + (index ? 'border-top:1px solid rgba(128,128,128,0.35);' : '');
+        var name = document.createElement('span');
+        name.textContent = extra.label;
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'letssurf-watch-ad-btn';
+        btn.dataset.extraId = extra.id;
+        btn.textContent = '\u25B6 Watch ad';
+        btn.style.cssText = 'flex:0 0 auto;margin-left:auto;padding:3px 10px;font:inherit;font-size:12px;line-height:18px;color:inherit;background:transparent;border:1px solid currentColor;border-radius:4px;cursor:pointer;white-space:nowrap;';
+        btn.addEventListener('click', function (e) { e.stopPropagation(); api.watchAd(extra.id); });
+        row.appendChild(name);
+        row.appendChild(btn);
+        box.appendChild(row);
+      });
+      dropdown.parentNode.insertBefore(box, dropdown.nextSibling);
+    }
+    var note = document.getElementById('letssurf-extras-note');
+    if (note && box.nextSibling !== note) box.parentNode.insertBefore(note, box.nextSibling);
+    var active = api.activeIds();
+    box.querySelectorAll('.letssurf-watch-ad-btn').forEach(function (btn) {
+      var isActive = active.indexOf(btn.dataset.extraId) !== -1;
+      btn.textContent = isActive ? '\u2713 Active' : '\u25B6 Watch ad';
+      btn.disabled = isActive;
+      btn.style.opacity = isActive ? '0.6' : '';
+      btn.style.cursor = isActive ? 'default' : 'pointer';
+    });
+  }
+  renderExtrasBox();
+  setInterval(renderExtrasBox, 250);
+})();
