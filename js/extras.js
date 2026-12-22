@@ -128,8 +128,8 @@ start.style.display = 'inline-flex';
 start.style.alignItems = 'center';
 start.style.justifyContent = 'center';
 start.style.boxSizing = 'border-box';
-start.style.textDecoration = 'none';
-start.style.cursor = 'pointer'; start.classList.add('letssurf-start-btn'); start.style.setProperty('text-decoration', 'none', 'important');
+start.style.setProperty('text-decoration','none','important');start.style.setProperty('border-bottom','none','important');start.style.setProperty('box-shadow','none','important');[start].concat(Array.prototype.slice.call(start.querySelectorAll('*'))).concat(start.shadowRoot?Array.prototype.slice.call(start.shadowRoot.querySelectorAll('*')):[]).forEach(function(el){if(el.style){el.style.setProperty('text-decoration','none','important');el.style.setProperty('border-bottom','none','important');el.style.setProperty('box-shadow','none','important');}});
+start.style.cursor = 'pointer'; start.classList.add('letssurf-start-btn');var ns=document.getElementById('letssurf-start-no-underline');if(!ns){ns=document.createElement('style');ns.id='letssurf-start-no-underline';document.head.appendChild(ns);}ns.textContent='.letssurf-start-btn,.letssurf-start-btn:hover,.letssurf-start-btn:focus,.letssurf-start-btn:active,.letssurf-start-btn *,.letssurf-start-btn:hover *,.letssurf-start-btn:focus *,.letssurf-start-btn:active *{text-decoration:none!important;border-bottom:none!important;box-shadow:none!important}.letssurf-start-btn::after,.letssurf-start-btn *::after{content:none!important;border-bottom:none!important;box-shadow:none!important}.letssurf-start-btn::part(control){text-decoration:none!important;border-bottom:none!important;box-shadow:none!important}'; start.style.setProperty('text-decoration', 'none', 'important');
 var closes = document.querySelectorAll('button[aria-label="Close"]');
 for (var i = 0; i < closes.length; i++) {
 var sr = start.getBoundingClientRect();
