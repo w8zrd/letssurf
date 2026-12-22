@@ -145,7 +145,7 @@
     if (prompt) {
       var raw = (prompt.textContent || "").trim(); var text = raw.toUpperCase();
       if (text !== "UNLOCK") savedPromptText = raw;
-      replaceText(prompt, raw, "UNLOCK");
+      if (text !== "UNLOCK") { replaceText(prompt, raw, "UNLOCK"); if ((prompt.textContent || "").trim().toUpperCase() !== "UNLOCK") prompt.textContent = "UNLOCK"; }
       prompt.style.cursor = "pointer";
     }
     replaceText(toStart, "to start playing", "Konami cat");
@@ -155,7 +155,7 @@
   function restorePromptText() {
     var prompt = promptElement();
     if (prompt) {
-      replaceText(prompt, "UNLOCK", savedPromptText || "DOUBLE TAP");
+      replaceText(prompt, "UNLOCK", savedPromptText || "DOUBLE TAP"); if ((prompt.textContent || "").trim().toUpperCase() === "UNLOCK") prompt.textContent = savedPromptText || "DOUBLE TAP";
       prompt.style.cursor = "";
     }
     replaceText(toStartElement(), "Konami cat", "to start playing");
@@ -346,7 +346,7 @@
       var selector = document.getElementById("ui-selector");
       if (selector) {
         window.clearInterval(timer);
-        setInterval(updatePrompt, 500);
+        setInterval(updatePrompt, 500); new MutationObserver(function () { if (lockedKonami()) updatePrompt(); }).observe(document.body, { characterData: true, subtree: true });
         new MutationObserver(updatePrompt).observe(selector, {
           attributes: true,
           attributeFilter: ["style"]
