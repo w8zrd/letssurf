@@ -233,7 +233,7 @@ clear: function () { save([]); }
     if (!box) {
       box = document.createElement('div');
       box.id = 'letssurf-extras-box';
-      box.style.cssText = 'border:1px solid #8a8886;border-radius:4px;overflow:hidden;color:inherit;';
+      box.style.cssText = 'overflow:hidden;color:inherit;';
       api.EXTRAS.forEach(function (extra, index) {
         var row = document.createElement('div');
         row.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:12px;padding:7px 10px;' + (index ? 'border-top:1px solid rgba(128,128,128,0.35);' : '');
@@ -252,7 +252,7 @@ clear: function () { save([]); }
       });
       dropdown.parentNode.insertBefore(box, dropdown.nextSibling);
     }
-    var note = document.getElementById('letssurf-extras-note');
+    box.style.color = window.getComputedStyle(label).color; var note = document.getElementById('letssurf-extras-note'); if (note) note.style.color = box.style.color;
     if (note && box.nextSibling !== note) box.parentNode.insertBefore(note, box.nextSibling);
     var active = api.activeIds();
     box.querySelectorAll('.letssurf-watch-ad-btn').forEach(function (btn) {
