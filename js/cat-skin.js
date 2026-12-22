@@ -167,15 +167,16 @@
   }
 
   function setPromptHidden(hidden) {
+    if(!hidden)document.querySelectorAll("[data-cat-prompt-hidden]").forEach(function(n){n.style.visibility="";n.removeAttribute("data-cat-prompt-hidden");})
     var prompt = promptElement();
-    if (prompt) prompt.style.visibility = hidden ? "hidden" : "";
+    if (prompt) prompt.style.visibility = hidden ? "hidden" : "";if(hidden&&prompt)prompt.setAttribute("data-cat-prompt-hidden","1");
     var els = document.querySelectorAll("div, span");
     for (var i = 0; i < els.length; i++) {
       var text = els[i].textContent || "";
       if (text.indexOf("to start playing") === -1 && text.indexOf("Konami cat") === -1) continue;
       var r = els[i].getBoundingClientRect();
       if (r.height > 0 && r.height < 80 && r.width < 700) {
-        els[i].style.visibility = hidden ? "hidden" : "";
+        els[i].style.visibility = hidden ? "hidden" : "";if(hidden)els[i].setAttribute("data-cat-prompt-hidden","1");
       }
     }
   }
@@ -223,7 +224,7 @@
     if (!menuVisible()) {
       // Gameplay: original text restored and prompt row hidden.
       restorePromptText();
-      setPromptHidden(true);
+      setPromptHidden(!!promptElement()&&!resumePromptVisible());
       return;
     }
     if (!catSelected || isUnlocked()) { // Keep [UNLOCK] Konami cat during settings open/close; no DOUBLE TAP flash.
@@ -373,3 +374,17 @@
     showPurchase: showPurchase
   };
 })();
+// The game reuses the start-prompt row for its tap-to-resume prompt
+// after a crash (heart loss); it must not stay hidden then.
+function resumePromptVisible() {
+  var els = document.querySelectorAll("div, span");
+  for (var i = 0; i < els.length; i++) {
+    var t = (els[i].textContent || "").trim();
+    if (t.length < 80 && /resume|continue/i.test(t) &&
+        els[i].getClientRects().length > 0 &&
+        window.getComputedStyle(els[i]).display !== "none") {
+      return true;
+    }
+  }
+  return false;
+}
