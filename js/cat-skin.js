@@ -388,3 +388,27 @@ function resumePromptVisible() {
   }
   return false;
 }
+// The resume prompt's wording varies by input/locale, so also treat a
+// run whose distance has stopped advancing as paused (tap-to-resume).
+var lastRunDistance = null;
+var lastRunDistanceAt = 0;
+function runPaused() {
+  var els = document.querySelectorAll("div, span");
+  var dist = null;
+  for (var i = 0; i < els.length; i++) {
+    var t = (els[i].textContent || "").trim();
+    if (/^\d+\s*m$/.test(t)) { dist = t; break; }
+  }
+  if (!dist) return false;
+  var now = Date.now();
+  if (dist !== lastRunDistance) {
+    lastRunDistance = dist;
+    lastRunDistanceAt = now;
+    return false;
+  }
+  return now - lastRunDistanceAt > 1200;
+}
+var resumeTextVisible = resumePromptVisible;
+resumePromptVisible = function () {
+  return resumeTextVisible() || runPaused();
+};
