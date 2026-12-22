@@ -427,3 +427,15 @@ resumePromptVisible = function () {
   }
   return false;
 };
+// Resume prompt nodes are not always div/span; scan common text nodes.
+resumePromptVisible = function () {
+  var els = document.querySelectorAll("div, span, p, button, a, li, h1, h2, h3");
+  for (var i = 0; i < els.length; i++) {
+    var t = (els[i].textContent || "").trim();
+    if (t.length < 120 && /resume/i.test(t) &&
+        els[i].getClientRects().length > 0) {
+      return true;
+    }
+  }
+  return false;
+};
