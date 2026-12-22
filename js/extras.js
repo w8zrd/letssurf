@@ -129,7 +129,7 @@ start.style.alignItems = 'center';
 start.style.justifyContent = 'center';
 start.style.boxSizing = 'border-box';
 start.style.textDecoration = 'none';
-start.style.cursor = 'pointer';
+start.style.cursor = 'pointer'; start.classList.add('letssurf-start-btn'); start.style.setProperty('text-decoration', 'none', 'important');
 var closes = document.querySelectorAll('button[aria-label="Close"]');
 for (var i = 0; i < closes.length; i++) {
 var sr = start.getBoundingClientRect();
