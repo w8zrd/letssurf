@@ -228,7 +228,7 @@ clear: function () { save([]); }
       if (isDropdown) { label = labels[i]; dropdown = labels[i].nextElementSibling; break; }
     }
     if (!label || !dropdown) return;
-    dropdown.style.display = 'none'; for (var p = dropdown.parentNode, d = 0; p && d < 6; p = p.parentNode, d++) { p.style.height = 'auto'; p.style.maxHeight = 'none'; p.style.overflowY = 'auto'; }
+    dropdown.style.display = 'none'; for (var p = dropdown.parentNode, d = 0; p && d < 6; p = p.parentNode, d++) { p.style.flexShrink = '0'; if (d > 2) p.style.overflowY = 'auto'; }
     var box = document.getElementById('letssurf-extras-box');
     if (!box) {
       box = document.createElement('div');
