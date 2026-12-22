@@ -182,7 +182,7 @@
 
   var lastTapAt = 0;
   function lockedKonami() { return catSelected && !isUnlocked() && menuVisible(); }
-  function blockDoubleTap(e) {
+  function isUnlockTap(e) { if (!lockedKonami() || modal || sidebarOpen()) return false; var prompt = promptElement(); if (!prompt || (prompt.textContent || '').trim().toUpperCase() !== 'UNLOCK') return false; if (e.target && (prompt === e.target || prompt.contains(e.target))) return true; var x = e.clientX, y = e.clientY; if (e.changedTouches && e.changedTouches[0]) { x = e.changedTouches[0].clientX; y = e.changedTouches[0].clientY; } if (typeof x !== 'number' || typeof y !== 'number') return false; var r = prompt.getBoundingClientRect(); return x >= r.left - 12 && x <= r.right + 12 && y >= r.top - 12 && y <= r.bottom + 12; } function blockDoubleTap(e) { if (sidebarOpen()) { lastTapAt = 0; return; } if (isUnlockTap(e)) { e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation(); lastTapAt = 0; showPurchase(); return; }
     if (!lockedKonami()) return;
     if (e.target && e.target.closest && e.target.closest('button, a, [role="option"], [role="listbox"], [role="switch"], label, input')) return;
     var now = Date.now();
@@ -197,7 +197,7 @@
   document.addEventListener("mousedown", blockDoubleTap, true);
 
   // Clicking/tapping the UNLOCK prompt itself opens the purchase dialog.
-  document.addEventListener("click", function (e) {
+  document.addEventListener("click", function (e) { if (sidebarOpen()) { lastTapAt = 0; return; } if (isUnlockTap(e)) { e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation(); lastTapAt = 0; showPurchase(); return; }
     if (!lockedKonami() || modal) return;
     var prompt = promptElement();
     if (prompt && (prompt === e.target || prompt.contains(e.target))) {
@@ -226,7 +226,7 @@
       setPromptHidden(true);
       return;
     }
-    if (!catSelected || sidebarOpen() || isUnlocked()) {
+    if (!catSelected || isUnlocked()) { // Keep [UNLOCK] Konami cat during settings open/close; no DOUBLE TAP flash.
       restorePromptText();
       setPromptHidden(false);
       return;
@@ -346,7 +346,7 @@
       var selector = document.getElementById("ui-selector");
       if (selector) {
         window.clearInterval(timer);
-        setInterval(updatePrompt, 500); new MutationObserver(function () { if (lockedKonami()) updatePrompt(); }).observe(document.body, { characterData: true, subtree: true });
+        setInterval(updatePrompt, 500); new MutationObserver(function () { if (lockedKonami()) updatePrompt(); }).observe(document.body, { childList: true, characterData: true, subtree: true });
         new MutationObserver(updatePrompt).observe(selector, {
           attributes: true,
           attributeFilter: ["style"]

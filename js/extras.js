@@ -9,7 +9,7 @@
 // showRewardedAd(id)) it is called and the extra activates when the
 // bridge returns/resolves true or calls
 // LetsSurfExtras.onRewardEarned(id). With no bridge (web test build)
-// Watch ad test-unlocks the extra immediately.
+// Watch ad does not activate the extra.
 (function () {
 'use strict';
 var STORAGE_KEY = 'letssurf-extras-next-run';
@@ -31,7 +31,7 @@ return Array.isArray(ids) ? ids.filter(function (id) { return EXTRAS.some(functi
 }
 function save(ids) { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(ids)); } catch (e) {} }
 function isActive(id) { return activeIds().indexOf(id) !== -1; }
-function activate(id) {
+function activate(id) { if (!pending[id]) return false;
 save([id]);
 delete pending[id];
 return true;
@@ -39,16 +39,16 @@ return true;
 document.addEventListener('click', function (e) { var o = e.target && e.target.closest ? e.target.closest('[role="option"]') : null; if (!o) return; var label = (o.textContent || '').trim(); for (var i = 0; i < EXTRAS.length; i++) { if (label.indexOf(EXTRAS[i].label) === 0) { watchAd(EXTRAS[i].id); break; } } }, true);
 function bridge() { return window.LetsSurfAndroid || window.AndroidBridge || window.Android || null; }
 function watchAd(id) {
-if (pending[id]) return; if (isActive(id)) { activate(id); return; }
+if (pending[id]) return; if (isActive(id)) { return; }
 var b = bridge();
 var fn = b && (b.showRewardedAd || b.watchRewardedAd || b.showRewardedExtra);
-if (!fn) { activate(id); return; }
+if (!fn) { return; } // Web: no bridge, never activate. Android bridge only, after rewarded.
 pending[id] = true;
 try {
 var result = fn.call(b, id);
 if (result && typeof result.then === 'function') {
 result.then(function (ok) {
-if (ok === false) { delete pending[id]; } else { activate(id); }
+if (ok === true) { activate(id); } else if (ok === false) { delete pending[id]; }
 }, function () { delete pending[id]; });
 } else if (result === true) { activate(id); }
 else if (result === false) { delete pending[id]; }
@@ -56,7 +56,7 @@ else if (result === false) { delete pending[id]; }
 }
 function onRunStart(game) {
 var ids = activeIds();
-if (!ids.length) return ids;
+if (!ids.length) return ids; if (!bridge()) { save([]); return []; }
 applied = [];
 appliedAt = Date.now();
 save([]);
@@ -104,7 +104,7 @@ if ((buttons[i].textContent || '').trim() === text) return buttons[i];
 }
 return null;
 }
-function styleStartButton() {
+function ensureButtonStyles() { if (document.getElementById('letssurf-button-styles')) return; var style = document.createElement('style'); style.id = 'letssurf-button-styles'; style.textContent = '.letssurf-start-btn,.letssurf-start-btn:hover,.letssurf-start-btn:active,.letssurf-start-btn:focus{text-decoration:none !important;}.letssurf-watch-ad-btn,.letssurf-watch-ad-btn:hover,.letssurf-watch-ad-btn:active,.letssurf-watch-ad-btn:focus{background:transparent !important;border:1px solid currentColor !important;text-decoration:none !important;}'; (document.head || document.documentElement).appendChild(style); } function styleStartButton() { ensureButtonStyles();
 var start = findButton('Start new game');
 if (!start) return;
 var copy = findButton('Copy');
@@ -162,11 +162,11 @@ if (!document.getElementById('letssurf-extras-note') && label.nextElementSibling
 break;
 }
 }
-function addWatchAdButtons() {
+function addWatchAdButtons() { ensureButtonStyles();
 var opts = document.querySelectorAll('[role="option"]');
 for (var i = 0; i < opts.length; i++) {
 var opt = opts[i];
-if (opt.querySelector('.letssurf-watch-ad-btn')) continue;
+var existingBtn = opt.querySelector('.letssurf-watch-ad-btn'); if (existingBtn) { existingBtn.style.backgroundColor = 'transparent'; existingBtn.style.border = '1px solid currentColor'; continue; }
 var text = (opt.textContent || '').trim();
 for (var j = 0; j < EXTRAS.length; j++) {
 if (text.indexOf(EXTRAS[j].label) !== 0) continue;
@@ -178,7 +178,7 @@ var btn = document.createElement('button');
 btn.type = 'button';
 btn.className = 'letssurf-watch-ad-btn';
 btn.textContent = '\u25B6 Watch ad';
-btn.style.cssText = 'flex:0 0 auto;margin-left:auto;cursor:pointer;white-space:nowrap;'; var copy = findButton('Copy'); if (copy) { var cs = getComputedStyle(copy); btn.style.backgroundColor = cs.backgroundColor; btn.style.color = cs.color; btn.style.border = cs.border; btn.style.borderRadius = cs.borderRadius; btn.style.padding = cs.padding; btn.style.font = cs.font; btn.style.minHeight = cs.height; } else { btn.style.backgroundColor = '#3b3b3b'; btn.style.color = '#fff'; btn.style.border = '1px solid #3b3b3b'; btn.style.borderRadius = '4px'; btn.style.padding = '6px 14px'; }
+btn.style.cssText = 'flex:0 0 auto;margin-left:auto;cursor:pointer;white-space:nowrap;'; var copy = findButton('Copy'); if (copy) { var cs = getComputedStyle(copy); btn.style.backgroundColor = 'transparent'; btn.style.color = cs.color; btn.style.border = '1px solid currentColor'; btn.style.borderRadius = cs.borderRadius; btn.style.padding = cs.padding; btn.style.font = cs.font; btn.style.minHeight = cs.height; } else { btn.style.backgroundColor = 'transparent'; btn.style.color = 'inherit'; btn.style.border = '1px solid currentColor'; btn.style.borderRadius = '4px'; btn.style.padding = '6px 14px'; }
 btn.addEventListener('click', function (e) { e.stopPropagation(); });
 opt.appendChild(btn);
 break;
@@ -197,7 +197,7 @@ applied.forEach(function (extra) { if (window.LetsSurfApplyExtra) window.LetsSur
 applied = [];
 }
 }
-function watchDropdown() { new MutationObserver(function (muts) { for (var i = 0; i < muts.length; i++) { var nodes = muts[i].addedNodes; for (var j = 0; j < nodes.length; j++) { var n = nodes[j]; if (n.nodeType === 1 && ((n.matches && n.matches('[role="option"]')) || (n.querySelector && n.querySelector('[role="option"]')))) { addWatchAdButtons(); return; } } } }).observe(document.documentElement, { childList: true, subtree: true }); } function init() { watchDropdown(); setInterval(tick, 500); tick(); }
+function watchDropdown() { new MutationObserver(function (muts) { for (var i = 0; i < muts.length; i++) { var nodes = muts[i].addedNodes; for (var j = 0; j < nodes.length; j++) { var n = nodes[j]; if (n.nodeType === 1) { styleStartButton(); if ((n.matches && n.matches('[role="option"]')) || (n.querySelector && n.querySelector('[role="option"]'))) { addWatchAdButtons(); return; } } } } }).observe(document.documentElement, { childList: true, subtree: true }); } function init() { watchDropdown(); setInterval(tick, 500); tick(); }
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
 else init();
 window.LetsSurfExtras = {
