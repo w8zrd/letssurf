@@ -412,3 +412,18 @@ var resumeTextVisible = resumePromptVisible;
 resumePromptVisible = function () {
   return resumeTextVisible() || runPaused();
 };
+// Only an actual resume prompt may unhide the prompt row during a run.
+// (Paused-distance detection false-positived mid-run and exposed the
+// "DOUBLE TAP to start playing" prompt at ~90 m.)
+resumePromptVisible = function () {
+  var els = document.querySelectorAll("div, span");
+  for (var i = 0; i < els.length; i++) {
+    var t = (els[i].textContent || "").trim();
+    if (t.length < 80 && /to resume/i.test(t) &&
+        els[i].getClientRects().length > 0 &&
+        window.getComputedStyle(els[i]).display !== "none") {
+      return true;
+    }
+  }
+  return false;
+};
