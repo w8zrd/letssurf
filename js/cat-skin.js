@@ -439,3 +439,68 @@ resumePromptVisible = function () {
   }
   return false;
 };
+
+// Resume guard: after a hit the camera keeps scrolling ~30 m while the
+// player is stopped, so the player and prompt leave the screen and the
+// run looks dead. Watch the hearts, keep a tap-to-resume prompt up from
+// the moment a heart is lost, and steer on tap once the crash timer has
+// ended (steering recenters the camera on the player).
+(function () {
+  var lastHearts = null, hitAt = 0, prompt = null, timer = null;
+  function hearts() {
+    return document.querySelectorAll('[class*="life-full"]').length;
+  }
+  function menuVisible() {
+    var s = document.querySelector('.ui-selector');
+    return !!s && window.getComputedStyle(s).visibility !== 'hidden';
+  }
+  function steer() {
+    ['keydown', 'keyup'].forEach(function (type) {
+      window.dispatchEvent(new KeyboardEvent(type, {
+        key: 'ArrowDown', code: 'ArrowDown', keyCode: 40, which: 40, bubbles: true
+      }));
+    });
+  }
+  function hide() {
+    if (prompt) prompt.remove();
+    prompt = null;
+    if (timer) clearTimeout(timer);
+    timer = null;
+    hitAt = 0;
+  }
+  function resume() {
+    var wait = Math.max(0, 2700 - (Date.now() - hitAt));
+    if (prompt) prompt.textContent = 'Resuming\u2026';
+    timer = setTimeout(function () { hide(); steer(); }, wait);
+  }
+  function show() {
+    if (prompt) return;
+    prompt = document.createElement('button');
+    prompt.type = 'button';
+    prompt.textContent = 'Tap to resume';
+    prompt.style.cssText = 'position:fixed;left:50%;top:62%;' +
+      'transform:translate(-50%,-50%);z-index:99999;' +
+      'font:700 22px system-ui,sans-serif;padding:14px 26px;border:0;' +
+      'border-radius:999px;background:#fff;color:#123;' +
+      'box-shadow:0 4px 24px rgba(0,0,0,.35);cursor:pointer';
+    prompt.addEventListener('click', function (e) {
+      e.preventDefault();
+      e.stopPropagation();
+      resume();
+    });
+    document.body.appendChild(prompt);
+  }
+  window.addEventListener('keydown', function (e) {
+    if (prompt && e.isTrusted && Date.now() - hitAt > 2700 &&
+        (e.key.indexOf('Arrow') === 0 || e.key === ' ')) hide();
+  }, true);
+  setInterval(function () {
+    var h = hearts();
+    if (menuVisible()) { lastHearts = h; hide(); return; }
+    if (lastHearts !== null && h < lastHearts && h > 0) {
+      hitAt = Date.now();
+      show();
+    }
+    if (h > 0) lastHearts = h;
+  }, 200);
+})();
