@@ -222,11 +222,22 @@
 
   function updatePrompt() {
     if (!menuVisible()) {
-      // Gameplay: original text restored and prompt row hidden.
+      // Gameplay/pause: hide the start prompt while a run is moving; only a
+    // resume prompt (paused) stays visible. Previously this branch called
+    // setPromptHidden(false) every tick, un-hiding DOUBLE TAP mid-run.
+    var instructEl = document.getElementById('instruct-text');
+    var wasResume = !!(instructEl && /resume/i.test(instructEl.textContent || ''));
       restorePromptText();
-      setPromptHidden(false); /* original game controls DOUBLE TAP prompt/camera; never hideit */
+      setPromptHidden(!wasResume);
+    if (wasResume && instructEl) instructEl.textContent = 'to resume playing'; /* original game controls DOUBLE TAP prompt/camera; never hideit */
       return;
     }
+    // Home/game-over: the character must be visible; prompt hiding must
+    // never leave the canvas or character selector hidden inline.
+    var canvasEl = document.querySelector('canvas');
+    if (canvasEl) { canvasEl.style.visibility = ''; canvasEl.style.display = ''; canvasEl.style.opacity = ''; }
+    var selectorEl = document.getElementById('ui-selector');
+    if (selectorEl) { selectorEl.style.display = ''; selectorEl.style.opacity = ''; }
     if (!catSelected || isUnlocked()) { // Keep [UNLOCK] Konami cat during settings open/close; no DOUBLE TAP flash.
       restorePromptText();
       setPromptHidden(false);
@@ -328,6 +339,12 @@
 
   function onCharacter(name) {
     catSelected = name === CHARACTER;
+    // Home/game-over: the character must be visible; prompt hiding must
+    // never leave the canvas or character selector hidden inline.
+    var canvasEl = document.querySelector('canvas');
+    if (canvasEl) { canvasEl.style.visibility = ''; canvasEl.style.display = ''; canvasEl.style.opacity = ''; }
+    var selectorEl = document.getElementById('ui-selector');
+    if (selectorEl) { selectorEl.style.display = ''; selectorEl.style.opacity = ''; }
     if (!catSelected) closePurchase();
     updatePrompt();
   }

@@ -185,11 +185,41 @@ break;
 }
 }
 }
+function isShown(el) {
+  if (!el) return false;
+  var s = getComputedStyle(el);
+  if (s.display === 'none' || s.visibility === 'hidden' || parseFloat(s.opacity) === 0) return false;
+  var r = el.getBoundingClientRect();
+  return r.width > 0 && r.height > 0 && r.bottom > 0 && r.right > 0 && r.top < window.innerHeight && r.left < window.innerWidth;
+}
+// The Start button exists in the hidden settings dropdown at all times, so
+// its existence is not a menu signal: it made menu permanently true, the
+// run-start transition never fired, and an activated cheat was never
+// applied or consumed (it said Active forever). Use elements that are
+// actually on screen on home / pause / game-over instead.
+function menuShown() {
+  return isShown(document.getElementById('ui-title')) ||
+    isShown(document.getElementById('ui-selector')) ||
+    isShown(document.getElementById('ui-share'));
+}
+// Keep every cheat button in step with stored state, so a cheat consumed
+// at run start stops saying Active instead of staying Active forever.
+function syncExtraButtons() {
+  var active = activeIds();
+  var btns = document.querySelectorAll('[data-extra-id]');
+  Array.prototype.forEach.call(btns, function (btn) {
+    var id = btn.getAttribute('data-extra-id');
+    var label = pending[id] ? 'Loading ad...' : (active.indexOf(id) !== -1 ? 'Active' : 'Watch ad');
+    if (btn.textContent !== label) btn.textContent = label;
+    btn.disabled = label !== 'Watch ad';
+  });
+}
 function tick() {
+  syncExtraButtons();
 addWatchAdButtons();
 decorateExtras();
 styleStartButton();
-var menu = !!startButton();
+var menu = menuShown();
 if (menu) wasMenu = true;
 else if (wasMenu) { wasMenu = false; if (activeIds().length) onRunStart(); }
 if (applied.length && menu && Date.now() - appliedAt > 3000) {
