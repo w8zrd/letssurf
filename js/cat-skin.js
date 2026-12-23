@@ -79,7 +79,21 @@
     // only shows on the menu, never during gameplay.
     var selector = document.getElementById("ui-selector");
     if (!selector) return true;
-    return selector.style.visibility !== "hidden";
+    // Inline style alone is not reliable: the game also hides the selector
+    // via classes/transforms, so it looked like the menu during a run and
+    // the start prompt was un-hidden mid-run. Check computed style and
+    // that the selector arrows are actually in the viewport.
+    var shown = function (el) {
+      if (!el) return false;
+      var s = getComputedStyle(el);
+      if (s.display === 'none' || s.visibility === 'hidden' || parseFloat(s.opacity) === 0) return false;
+      var r = el.getBoundingClientRect();
+      return r.width > 0 && r.height > 0 && r.bottom > 0 && r.right > 0 && r.top < window.innerHeight && r.left < window.innerWidth;
+    };
+    var left = document.getElementById('selector-left');
+    var right = document.getElementById('selector-right');
+    if (left || right) return shown(left) || shown(right);
+    return shown(selector);
   }
 
   function promptElement() {
