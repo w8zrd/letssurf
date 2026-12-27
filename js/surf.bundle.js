@@ -6511,9 +6511,9 @@
                                 [G.TimeTrial]: 576,
                                 [G.Endless]: void 0
                             }, this.characterList = void 0, this.selectionList = void 0, ge.sys) return ge.sys;
-                        ge.sys = this, this.characterList = Object.keys(this.sheet.player.character), this.selectionList = ["player1", "player2", "player3", "player4", "player5", "player6", "player7", "konami"], !1 === q.p.getBoolean("isLinuxTuxEnabled") && this.characterList.forEach(((e, t) => {
+                        ge.sys = this, this.characterList = Object.keys(this.sheet.player.character), this.selectionList = ["player1", "player2", "player3", "player4", "player5", "player6", "player7"], !1 === q.p.getBoolean("isLinuxTuxEnabled") && this.characterList.forEach(((e, t) => {
                             "linux" === e && this.characterList.splice(t, 1)
-                        })), !0 === q.p.getBoolean("isLinuxTuxEnabled") && (this.selectionList = ["linux", "player1", "player2", "player3", "player4", "player5", "player6", "player7", "konami"])
+                        })), !0 === q.p.getBoolean("isLinuxTuxEnabled") && (this.selectionList = ["linux", "player1", "player2", "player3", "player4", "player5", "player6", "player7"])
                     }
                     createPlayerSprite() {
                         const e = 640,
@@ -7247,7 +7247,7 @@
                 class ke {
                     constructor() {
                         if (this.mousePos = void 0, ke.sys) return ke.sys;
-                        ke.sys = this, window.LetsSurfApplyExtra = (k, on) => { const c = se.sys.game.cheat; if (k === "big") { Ie.sys.scale = on ? 2 : 1; if (on) c.used = !0; } else if (on) Pe.sys.cheat(k); else c[k] = !1; }, window.addEventListener("click", (function(e) {
+                        ke.sys = this, window.addEventListener("click", (function(e) {
                             ke.sys.onClick(e)
                         }), !1), window.addEventListener("mousemove", (function(e) {
                             ke.sys.onMouseMove(e)
@@ -7452,7 +7452,7 @@
                                         this.cheat("safety"), t = "cheatcode";
                                         break;
                                     case 3:
-                                        window.LetsSurfCatSkin && window.LetsSurfCatSkin.unlock("cheat"), Ie.sys.changeCharacter(7, !0);
+                                        Ie.sys.changeCharacter(7, !0);
                                         break;
                                     case 4:
                                         Ie.sys.scale = 2
@@ -7744,7 +7744,7 @@
                             const t = (o.length + a + (e - Math.floor(n / 2))) % o.length;
                             this.skins.render[e] = ge.sys.selectionList[t]
                         }
-                        se.sys.session.settings.character = ge.sys.characterList.indexOf(i), se.sys.saveSessionSettings(), ge.sys.createPlayerSprite(), Ee.sys.setVibration("small"), window.LetsSurfCatSkin && window.LetsSurfCatSkin.onCharacter(i)
+                        se.sys.session.settings.character = ge.sys.characterList.indexOf(i), se.sys.saveSessionSettings(), ge.sys.createPlayerSprite(), Ee.sys.setVibration("small")
                     }
                     routeAction(e, t = !1) {
                         if (!(se.sys.session.state !== ee.Play || this.timer.crash || "bounce" in this.dist || "air" in this.dist && e !== Te.Down)) switch (e) {
@@ -8447,7 +8447,6 @@
                     }
                     changeGameState(e) {
                         const t = se.sys.session.state;
-                        if (e === ee.Play && t === ee.Menu && 7 === se.sys.session.settings.character && !(window.LetsSurfCatSkin && window.LetsSurfCatSkin.isUnlocked())) return void(window.LetsSurfCatSkin && window.LetsSurfCatSkin.showPurchase());
                         switch (se.sys.session.state = e, e) {
                             case ee.Pause:
                                 this.triggerPause();
@@ -9004,14 +9003,14 @@
                             className: this.props.managedClasses.settingsHamburgerMenu_flyout_divider
                         }), this.renderShareSection(), this.renderStartShare(), a.createElement(T.iz, {
                             className: this.props.managedClasses.settingsHamburgerMenu_flyout_divider
-                        }), a.createElement(V.nv, {className: t, style: {width: "100%", flexShrink: 0, minHeight: "88px"}}, this.renderExtrasPicker()), a.createElement(T.iz, {className: this.props.managedClasses.settingsHamburgerMenu_flyout_divider}), this.renderToggleSection(), a.createElement(T.iz, {
+                        }), this.renderToggleSection(), a.createElement(T.iz, {
                             className: this.props.managedClasses.settingsHamburgerMenu_flyout_divider
                         }), this.renderButtonSection());
                         var t
                     }
                     renderCloseButton() {
                         return a.createElement(S.XC, {
-                            className: this.props.managedClasses.settingsHamburgerMenu_closeButton, style: {transform: "translateY(12px)"},
+                            className: this.props.managedClasses.settingsHamburgerMenu_closeButton,
                             title: q.p.getString("close"),
                             onClick: this.dismissMenu
                         }, (0, A.p)(this.props.managedClasses.settingsHamburgerMenu_closeButton_icon))
@@ -9038,36 +9037,6 @@
                             value: "ski",
                             displayString: t
                         })))
-                    }
-                   renderExtrasPicker() {
-                        const e = "Infinite lives",
-                            t = "Infinite boosts",
-                            i = window.LetsSurfExtras && window.LetsSurfExtras.activeIds().length ? window.LetsSurfExtras.activeIds()[0] : "infinite-lives",
-                            o = this.props.gameState === Q.Play;
-                        return a.createElement(a.Fragment, null, a.createElement(P.__, {
-                            className: this.props.managedClasses.settingsHamburgerMenu_flyout_label
-                        }, "Extras"), a.createElement(E.Ph, {
-                            jssStyleSheet: u.O0,
-                            menu: u.gj,
-                            onValueChange: e => { if (window.LetsSurfExtras) window.LetsSurfExtras.watchAd(e); this.forceUpdate(); },
-                            selectedItems: [i],
-                            disabled: o
-                        }, a.createElement(I.$m, {
-                            id: "infinite-lives",
-                            value: "infinite-lives",
-                            displayString: e
-                        }), a.createElement(I.$m, {
-                            id: "infinite-boosts",
-                            value: "infinite-boosts",
-            displayString: t
-        }), a.createElement(I.$m, {id: "safety-shield", value: "safety-shield", displayString: "Safety shield"}), a.createElement(I.$m, {id: "big-mode", value: "big-mode", displayString: "Big surfer"}))
-                                       ) }
-                                                            renderGameModePicker() {
-                                                                                    const e = q.p.getString("zigzagTitle"),
-                                                                                                                t = q.p.getString("endlessTitle"),
-                                                                                                                                            s = q.p.getString("timetrialTitle"),
-                                                                                                                                                                        i = this.props.mode,
-                                                                                                                                                                                                    o = this.props.gameState === ee.Pause || this.props.gameState === ee.Play;
                     }
                     renderGameModePicker() {
                         const e = q.p.getString("zigzagTitle"),
@@ -9159,12 +9128,9 @@
                                 jssStyleSheet: w,
                                 onClick: this.confirmResetStats
                             }, q.p.getString("resetAllStats")),
-                            
-                            // 1) Here's the new button:
                             a.createElement(Z.Of, {
                                 jssStyleSheet: w,
                                 onClick: () => {
-                                    // Open your donor link in a new tab.
                                     window.open("https://donorbox.org/w8zrd", "_blank");
                                 }
                             }, "Support Us")
